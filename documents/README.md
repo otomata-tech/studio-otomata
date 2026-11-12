@@ -79,6 +79,29 @@ donner envie (l'exec summary) prend `synthese`, au style d'Otomata (Alexis, 2026
 - **Partage** : un PDF envoyé à un tiers est figé dans `strategy/<dossier>/partages/<date>-<destinataire>/`
   ; la version courante reste à côté du `.md`.
 
+## Tableaux
+
+Alexis, le 2026-11-12, sur le tableau « Les associés » à 5 colonnes : capital et part larges et presque
+vides, « Qualité » et « Autres apports » sur 3 et 8 lignes.
+
+**Rédaction** (la même règle est dans le skill `document-pdf`) :
+- des cellules courtes : un mot, un nom, un chiffre ; le texte long (une qualité détaillée, un apport
+  expliqué) va dans un paragraphe ou une liste sous le tableau, appelé par un renvoi si besoin ;
+- 4 ou 5 colonnes au plus ; au-delà, scinder le tableau ou passer en liste ;
+- les chiffres dans des colonnes à eux, sans phrase autour (« 7 000 € », « 70 % ») : ils s'alignent alors
+  à droite tout seuls.
+
+**Mise en page automatique** (filtre pandoc `filters/tableaux.lua`, appelé par `md2pdf.py`, et socle
+`otomata.css`) :
+- la largeur d'une colonne suit son contenu. Pandoc tirait des largeurs relatives du nombre de tirets de
+  la ligne de séparation (`|------|---|`) dès qu'une ligne dépassait 72 caractères : ces largeurs sont
+  retirées, le nombre de tirets n'a plus d'effet ;
+- une colonne dont toutes les cellules sont des nombres (montant, pourcentage, quantité, avec ou sans
+  `€`, `k€`, `%`, `HT`…) est alignée à droite, en chiffres de même chasse, sans retour à la ligne ;
+- une colonne dont toutes les cellules tiennent en 22 caractères ne passe pas à la ligne : le texte long
+  des colonnes voisines ne l'écrase plus ;
+- un alignement posé à la main dans le Markdown (`:---`, `:---:`, `---:`) est respecté.
+
 ## Limites du moteur (weasyprint)
 
 - `mix-blend-mode` et les filtres SVG (`feTurbulence`) sont ignorés : pas de grain de papier, les

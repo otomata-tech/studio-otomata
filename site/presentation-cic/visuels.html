@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../decor-marseille/scene.css">
+<style>
+  /* Visuels de la présentation au CIC (strategy/bp-2026/documents/presentation-cic.md), 12/11/2026.
+     ?v=trois-pieds|tresorerie|besoins-ressources|ambiance ; visuels.mjs les rend tous.
+     Pour un banquier : sobres, sans titre (le .md porte le titre et la légende), chiffres tirés des blocs
+     chiffrés du Cowork et du classeur prévisionnel (donnees.js, écrit par donnees.py), rien d'autre. Largeur 1000 px CSS, rendue
+     ×2,5 : à 170 mm dans le PDF, 18 px valent environ 9 pt. */
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root { --fond:#fefcf5; --encre:#2c2112; --encre-doux:#4a3a23; --mute:#6c5e44; --faint:#a89a78;
+    --filet:#dccfa8; --filet-doux:#ece1bd; --saffran:#f0b41e; --saffran-doux:#fbe7a8; --saffran-encre:#5a3b03;
+    --olive:#a8c926; --olive-doux:#e6eec0; --olive-encre:#3e4c0c; --terra:#e84b16; --terra-doux:#f7cdbb; }
+  html, body { overflow:hidden; }
+  /* Fond blanc : la page des PDF md2pdf est blanche, un fond crème y dessinerait un cadre. */
+  body { background:#fff; color:var(--encre); font-family:"Hanken Grotesk",sans-serif; font-size:18px;
+    position:relative; width:1000px; }
+  .mono { font-family:"JetBrains Mono",monospace; text-transform:uppercase; letter-spacing:.14em; font-weight:700; }
+  .titre { font-family:"Bricolage Grotesque",sans-serif; font-variation-settings:"wdth" 90; font-weight:600;
+    letter-spacing:-.02em; }
+  .num { font-variant-numeric:tabular-nums; }
+
+  /* Trois pieds */
+  .toit { margin:28px 28px 0; border:2px solid var(--encre); box-shadow:5px 5px 0 rgba(44,33,18,.85);
+    background:#fff; padding:16px 24px; display:flex; justify-content:space-between; align-items:baseline; }
+  .toit .titre { font-size:30px; }
+  .toit .k { font-size:14px; color:var(--mute); }
+  .pieds { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin:20px 28px 0; }
+  .pied { border-top:4px solid var(--encre); padding:14px 4px 0; }
+  .pied .k { font-size:13px; color:var(--mute); }
+  .pied h3 { font-size:28px; margin:6px 0 8px; line-height:1.05; }
+  .pied .qui { font-weight:600; margin-bottom:6px; }
+  .pied p { font-size:16.5px; line-height:1.4; color:var(--encre-doux); }
+  .pied .prix { margin-top:10px; font-weight:700; font-size:17px; }
+  .socle { margin:26px 28px 28px; }
+  .socle .k { font-size:13px; color:var(--mute); margin-bottom:8px; }
+  .barre { display:flex; height:46px; border:2px solid var(--encre); }
+  .barre > div { display:flex; align-items:center; padding:0 10px; font-weight:700; font-size:16px; white-space:nowrap;
+    overflow:hidden; border-right:2px solid var(--encre); }
+  .barre > div:last-child { border-right:none; }
+  .leg { display:flex; justify-content:space-between; margin-top:8px; font-size:15.5px; color:var(--encre-doux); }
+  .leg b { color:var(--encre); }
+
+  /* Graphiques SVG */
+  svg text { font-family:"Hanken Grotesk",sans-serif; fill:var(--encre-doux); }
+  svg .axe { font-size:15px; fill:var(--mute); }
+  svg .lab { font-size:17px; font-weight:700; }
+  svg .note { font-size:15.5px; }
+  svg .mono { font-family:"JetBrains Mono",monospace; font-size:13px; letter-spacing:.12em; fill:var(--mute); }
+</style>
+</head>
+<body>
+<script src="../decor-marseille/scene.js"></script>
+<script src="donnees.js"></script>
+<script>
+  const v = new URLSearchParams(location.search).get('v');
+  const H = { 'trois-pieds': 500, tresorerie: 470, 'besoins-ressources': 440, ambiance: 300 }[v];
+  if (!H) throw new Error(`visuel inconnu : ${v}`);
+  document.documentElement.style.height = document.body.style.height = H + 'px';
+  const add = html => document.body.insertAdjacentHTML('beforeend', html);
+  const eur = n => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' €';
+  const k = n => (n / 1000).toLocaleString('fr-FR') + ' k€';
+  const cent = n => eur(Math.round(n / 100) * 100);   // arrondi à la centaine, comme les blocs chiffrés
+
+  if (v === 'trois-pieds') {
+    // Blocs : chiffres/cowork/projet.md, offre-tableau.md, offre-partenaire, point-mort-detail.md ;
+    // CA de l'année 3 au scénario central : onglet Scénarios du classeur.
+    const ca = [['Formation ponctuelle', 326000, 'var(--saffran)'], ['Entreprises partenaires', 72000, 'var(--olive-doux)'],
+      ['Cowork', 18000, '#fff'], ['Événements privatisés', 6000, 'var(--filet-doux)']];
+    const tot = ca.reduce((s, c) => s + c[1], 0);
+    add(`
+      <div class="toit"><span class="titre">Le lieu</span>
+        <span class="mono k">≈ 200 m² · centre de Marseille · 18 postes · ouverture le 1er mai 2027</span></div>
+      <div class="pieds">
+        <div class="pied"><div class="mono k">1 · Cowork</div><h3 class="titre">Des postes de travail</h3>
+          <div class="qui">Professionnels de l'IA</div>
+          <p>Indépendants et praticiens qui font de l'IA tous les jours : ils animent le lieu et forment les équipes.</p>
+          <div class="prix">À partir de 199 € HT par mois</div></div>
+        <div class="pied"><div class="mono k">2 · Entreprises partenaires</div><h3 class="titre">Un abonnement</h3>
+          <div class="qui">Grosses PME et ETI</div>
+          <p>Un bureau dédié de 4 postes, un atelier par mois, deux learning days par an, la communauté.</p>
+          <div class="prix">2 000 € HT par mois, six mois au moins ; 3 au plus</div></div>
+        <div class="pied"><div class="mono k">3 · Formation</div><h3 class="titre">À l'acte</h3>
+          <div class="qui">Entreprises</div>
+          <p>Ateliers courts, learning days, parcours, journées inter-entreprises, sur leurs cas réels, par des praticiens.</p>
+          <div class="prix">Sur devis ; intervenants payés 50 %</div></div>
+      </div>
+      <div class="socle"><div class="mono k">Chiffre d'affaires de l'année 3, scénario central : ${eur(tot)} HT</div>
+        <div class="barre">${ca.map(([n, x, c]) => `<div style="flex:${x};background:${c}">${x / tot > .1 ? eur(x) : ''}</div>`).join('')}</div>
+        <div class="leg">${ca.map(([n, x]) => `<span><b>${n}</b> ${eur(x)}</span>`).join('')}</div>
+      </div>`);
+  }
+
+  if (v === 'tresorerie') {
+    {
+      const d = window.DONNEES;
+      // x : 0 = ouverture (trésorerie d'ouverture du plan de financement), 1..36 = fin de mois mai 2027 → avril 2030
+      const W = 1000, m = { g: 78, d: 120, h: 36, b: 64 }, ymax = 80000;
+      const X = i => m.g + i * (W - m.g - m.d) / 36, Y = y => m.h + (1 - y / ymax) * (H - m.h - m.b);
+      const pts = s => [d.ouverture, ...d[s]].map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
+      let g = '';
+      for (let y = 0; y <= ymax; y += 20000)
+        g += `<line x1="${m.g}" x2="${W - m.d}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--filet-doux)"/>
+          <text class="axe num" x="${m.g - 10}" y="${Y(y) + 5}" text-anchor="end">${y ? k(y) : '0'}</text>`;
+      ['Année 1', 'Année 2', 'Année 3'].forEach((a, i) => {
+        g += `<line x1="${X(i * 12)}" x2="${X(i * 12)}" y1="${m.h}" y2="${H - m.b}" stroke="var(--filet)"/>
+          <text class="mono" x="${X(i * 12 + 6)}" y="${H - m.b + 26}" text-anchor="middle">${a}</text>
+          <text class="axe" x="${X(i * 12 + 6)}" y="${H - m.b + 48}" text-anchor="middle">mai ${2027 + i} → avr. ${2028 + i}</text>`;
+      });
+      // le seuil
+      g += `<line x1="${m.g}" x2="${W - m.d}" y1="${Y(20000)}" y2="${Y(20000)}" stroke="var(--terra)" stroke-width="2" stroke-dasharray="7 5"/>
+        <text class="note" x="${W - m.d + 8}" y="${Y(20000) + 5}" fill="var(--terra)" style="fill:var(--terra);font-weight:700">seuil 20 k€</text>`;
+      // les courbes : prudent en saffran cerné, central à l'encre
+      g += `<polyline points="${pts('prudent')}" fill="none" stroke="var(--encre)" stroke-width="6" stroke-linejoin="round"/>
+        <polyline points="${pts('prudent')}" fill="none" stroke="var(--saffran)" stroke-width="3.5" stroke-linejoin="round"/>
+        <polyline points="${pts('central')}" fill="none" stroke="var(--encre)" stroke-width="3.5" stroke-linejoin="round"/>`;
+      const fin = s => d[s][35];
+      g += `<text class="lab" x="${X(36) + 8}" y="${Y(fin('central')) + 6}">Central</text>
+        <text class="lab" x="${X(36) + 8}" y="${Y(fin('prudent')) - 12}">Prudent</text>`;
+      // points bas de l'année 1, et l'ouverture
+      const bas = s => { const a = d[s].slice(0, 12), v = Math.min(...a); return [a.indexOf(v) + 1, v]; };
+      const mois = i => new Date(d.mois[i - 1] + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      const [ic, vc] = bas('central'), [ip, vp] = bas('prudent');
+      g += `<circle cx="${X(0)}" cy="${Y(d.ouverture)}" r="6" fill="var(--encre)"/>
+        <line x1="${X(0)}" x2="${X(0)}" y1="${Y(d.ouverture) - 8}" y2="${Y(70000) + 6}" stroke="var(--faint)"/>
+        <text class="note" x="${X(0) + 8}" y="${Y(70000) + 4}">ouverture : ${eur(d.ouverture)}</text>
+        <circle cx="${X(ic)}" cy="${Y(vc)}" r="6" fill="var(--encre)"/>
+        <line x1="${X(ic)}" x2="${X(ic)}" y1="${Y(vc) - 8}" y2="${Y(64000) + 6}" stroke="var(--faint)"/>
+        <text class="note" x="${X(ic) + 8}" y="${Y(64000) + 4}">point bas : ${cent(vc)} en ${mois(ic)}</text>
+        <circle cx="${X(ip)}" cy="${Y(vp)}" r="6" fill="var(--saffran)" stroke="var(--encre)" stroke-width="2"/>
+        <text class="note" x="${X(ip)}" y="${Y(vp) + 30}" text-anchor="middle">${cent(vp)} en ${mois(ip)}</text>`;
+      // Les chutes ne sont pas des pertes : Otomata est remboursée sur l'excédent au-dessus de 20 000 €
+      // (avance de 18 000 €, puis compte courant de mise à disposition) ; bloc tresorerie-points-bas.md.
+      const chute = s => { let best = 2; for (let i = 3; i <= 36; i++) if (d[s][i - 2] - d[s][i - 1] > d[s][best - 2] - d[s][best - 1]) best = i; return best; };
+      const [jc, jp] = [chute('central'), chute('prudent')];
+      g += `<text class="note" x="${X(jc) + 14}" y="${Y(54000)}" style="font-style:italic">remboursements à Otomata :</text>
+        <text class="note" x="${X(jc) + 14}" y="${Y(54000) + 22}" style="font-style:italic">avance, puis compte courant</text>
+        <text class="note" x="${X(jp) + 12}" y="${Y(12000)}" style="font-style:italic">remboursement de l'avance</text>`;
+      add(`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`);
+    }
+  }
+
+  if (v === 'besoins-ressources') {
+    // Bloc chiffres/cowork/plan-financement.md
+    const besoins = [['Investissement', 29000, '#fff'], ['Dépôt de garantie', 9000, 'var(--filet-doux)'],
+      ["Honoraires d'agence", 6000, 'var(--filet-doux)'], ['Loyer du mois de travaux', 3900, 'var(--filet-doux)'],
+      ["Trésorerie d'ouverture", 32100, 'var(--olive-doux)']];
+    const ress = [['Capital', 5000, 'var(--saffran-doux)'], ["Prêts d'honneur (compte courant)", 12000, 'var(--saffran-doux)'],
+      ["Avance d'Otomata", 18000, 'var(--saffran-doux)'], ['Emprunt bancaire', 45000, 'var(--saffran)']];
+    const T = 80000, W = 1000, g0 = 200, L = W - g0 - 28, x = n => n / T * L;
+    const ligne = (y, nom, segs, sous) => {
+      let s = `<text class="lab" x="${g0 - 16}" y="${y + 30}" text-anchor="end">${nom}</text>
+        <text class="axe" x="${g0 - 16}" y="${y + 52}" text-anchor="end">${sous}</text>`, cx = g0;
+      segs.forEach(([n, val, c], i) => {
+        const w = x(val);
+        s += `<rect x="${cx}" y="${y}" width="${w}" height="64" fill="${c}" stroke="var(--encre)" stroke-width="2"/>`;
+        if (w > 150) s += `<text class="note" x="${cx + 10}" y="${y + 26}" style="font-weight:600;fill:var(--encre)">${n}</text>
+          <text class="note num" x="${cx + 10}" y="${y + 50}">${eur(val)}</text>`;
+        cx += w;
+      });
+      return s;
+    };
+    let g = ligne(24, 'Besoins', besoins, '47 900 € à financer')
+      + `<text class="axe" x="${g0}" y="${24 + 64 + 22}">travaux, Qualiopi, création, imprévus</text>
+         <text class="axe" x="${g0 + x(29000)}" y="${24 + 64 + 22}">dépôt de garantie 9 000 €, honoraires 6 000 €,</text>
+         <text class="axe" x="${g0 + x(29000)}" y="${24 + 64 + 44}">loyer du mois de travaux 3 900 €</text>`
+      + ligne(170, 'Ressources', ress, '80 000 €')
+      + `<text class="axe" x="${g0}" y="${170 + 64 + 22}">capital 5 000 €, prêts d'honneur 12 000 €,</text>
+         <text class="axe" x="${g0}" y="${170 + 64 + 44}">avance 18 000 € : apports 35 000 €, 44 %</text>
+         <text class="axe" x="${g0 + x(35000)}" y="${170 + 64 + 22}">au nom de la SAS : 5 %, 60 mois, 849 € par mois, 56 %</text>`;
+    // le crédit-bail, à part : hachuré, hors du plan de financement
+    g += `<defs><pattern id="hach" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="10" height="10" fill="#fff"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--filet)" stroke-width="4"/></pattern></defs>
+      <text class="lab" x="${g0 - 16}" y="${340 + 30}" text-anchor="end">En plus</text>
+      <text class="axe" x="${g0 - 16}" y="${340 + 52}" text-anchor="end">hors trésorerie</text>
+      <rect x="${g0}" y="340" width="${x(25000)}" height="64" fill="url(#hach)" stroke="var(--encre)" stroke-width="2" stroke-dasharray="6 4"/>
+      <text class="note" x="${g0 + 10}" y="${340 + 26}" style="font-weight:600;fill:var(--encre)">Crédit-bail du mobilier</text>
+      <text class="note num" x="${g0 + 10}" y="${340 + 50}">${eur(25000)}</text>
+      <text class="note" x="${g0 + x(25000) + 16}" y="${340 + 26}">18 postes, salle de formation, écran, visio, réseau :</text>
+      <text class="note" x="${g0 + x(25000) + 16}" y="${340 + 50}">500 € par mois en charges. Besoin total du démarrage : <tspan style="font-weight:700;fill:var(--encre)">72 900 €</tspan></text>`;
+    add(`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`);
+  }
+
+  if (v === 'ambiance') {
+    // Le décor Marseille du site, sans texte ; mouettes figées retirées, soleil (le mark) à gauche de la Garde.
+    const MARK = '../../brand/logos/otomata/otomata-mark.svg';
+    const W = Math.round(440 * 1000 / H), L = 800 - W, x = Math.round(L + W * .2 - 292);
+    add(`<style>.sun-arc{animation:none;transform:translate(${x}px,8px)}.sun-reflection{animation:none;transform:translateX(${x}px)}
+      .gull-flight{display:none}</style>
+      <svg class="decor capture" style="position:absolute;left:0;bottom:0;width:1000px;height:${H}px;${Object.entries(motion(L, W)).map(([a, b]) => `${a}:${b}`).join(';')}"
+        viewBox="${L} 0 ${W} 440" preserveAspectRatio="xMidYMax slice">${scene(L, W, MARK)}</svg>`);
+  }
+</script>
+</body>
+</html>

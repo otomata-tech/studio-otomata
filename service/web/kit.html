@@ -1,4 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="studio-prefixe" content="">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/favicon.svg">
 <title>kit de marque</title>
@@ -98,10 +99,15 @@ h1 .d{color:var(--terra)}
 
 <script type="module">
 const $ = s => document.querySelector(s);
+// Le préfixe sous lequel le studio est servi ('' sur studio.otomata.tech, '/studio' sous
+// admin.otomata.tech) : posé par le service dans la balise studio-prefixe. Tout chemin du
+// studio, écrit ici ou rendu par l'API, passe par lui.
+const P = document.querySelector('meta[name="studio-prefixe"]').content;
+const u = s => s.startsWith('/') && !s.startsWith('//') ? P + s : s;
 // Une page pour toutes les marques : /kit est Otomata, /kit/<marque> une autre. Le JSON suit la même règle.
-const suffixe = location.pathname.replace(/^\/kit/, '').replace(/\/$/, '');
+const suffixe = location.pathname.slice(P.length).replace(/^\/kit/, '').replace(/\/$/, '');
 try {
-  const r = await fetch(`/api/kit${suffixe}`);
+  const r = await fetch(`${P}/api/kit${suffixe}`);
   const kit = await r.json();
   if (!r.ok) throw new Error(kit.error || `erreur ${r.status}`);
   const pre = kit.marque.fichiers;
@@ -114,14 +120,14 @@ try {
     $('#titre').append(d, reste.join(' · '));
   }
   $('#intro').textContent = kit.intro;
-  $('#gen').href = `/#${kit.marque.id}`;
+  $('#gen').href = `${P}/#${kit.marque.id}`;
   $('#v').textContent = kit.version;
   $('#ident').textContent = kit.identite;
   const mark = kit.logos.find(l => l.clef === 'mark');
-  if (mark) document.querySelector('link[rel=icon]').href = mark.svg;
+  if (mark) document.querySelector('link[rel=icon]').href = u(mark.svg);
   for (const m of kit.marques) {
     const a = document.createElement('a');
-    a.href = m.kit; a.textContent = m.nom;
+    a.href = u(m.kit); a.textContent = m.nom;
     if (m.id === kit.marque.id) a.setAttribute('aria-current', 'page');
     $('#marques').append(a);
   }
@@ -136,10 +142,10 @@ try {
     const el = document.createElement('article');
     el.className = 'lg';
     el.innerHTML =
-      `<div class="vue ${l.fond === 'sombre' ? 'sombre' : ''}"><img alt="${l.nom}" src="${l.svg}"></div>` +
+      `<div class="vue ${l.fond === 'sombre' ? 'sombre' : ''}"><img alt="${l.nom}" src="${u(l.svg)}"></div>` +
       `<div class="bas"><div class="n">${l.nom}</div><div class="no">${l.note}</div>` +
-      `<div class="px"><a class="svg" href="${l.svg}" download="${pre}-${l.clef}.svg">SVG</a>` +
-      l.png.map(p => `<a href="${p.url}" download="${pre}-${l.clef}-${p.taille}.png">${p.taille}</a>`).join('') +
+      `<div class="px"><a class="svg" href="${u(l.svg)}" download="${pre}-${l.clef}.svg">SVG</a>` +
+      l.png.map(p => `<a href="${u(p.url)}" download="${pre}-${l.clef}-${p.taille}.png">${p.taille}</a>`).join('') +
       `</div></div>`;
     logos.append(el);
   }
@@ -149,10 +155,10 @@ try {
   for (const ph of kit.photos) {
     const el = document.createElement('article');
     el.className = 'p';
-    el.innerHTML = `<img alt="${ph.nom}" src="${ph.url}">` +
+    el.innerHTML = `<img alt="${ph.nom}" src="${u(ph.url)}">` +
       `<div class="bas"><div class="n" style="font-size:13px;font-weight:700">${ph.nom}</div>` +
       `<div class="no" style="font-size:12px;color:var(--mute);margin:2px 0 8px">${ph.role}</div>` +
-      `<div class="px"><a class="fort" href="${ph.url}" download="${pre}-${ph.slug}.jpg" ` +
+      `<div class="px"><a class="fort" href="${u(ph.url)}" download="${pre}-${ph.slug}.jpg" ` +
       `style="font-family:var(--mono);font-size:11.5px;text-decoration:none;background:var(--ink);color:var(--bg);border-radius:7px;padding:3px 8px;font-weight:700">JPG 1024</a></div></div>`;
     $('#photos').append(el);
   }
@@ -164,12 +170,12 @@ try {
     el.className = 'dia';
     el.innerHTML = `<div class="num">${d.n}</div>` +
       `<div class="shot2"><span class="att">préparation…</span><img alt="${d.titre}" hidden></div>` +
-      `<a class="dl" href="${d.fichier}" download="${pre}-diapo-${d.n}.png">PNG ${d.livre}</a>`;
+      `<a class="dl" href="${u(d.fichier)}" download="${pre}-diapo-${d.n}.png">PNG ${d.livre}</a>`;
     diapo.append(el);
     const img = el.querySelector('img'), att = el.querySelector('.att');
     img.addEventListener('load', () => { img.hidden = false; img.classList.add('vu'); att.remove(); });
     img.addEventListener('error', () => { att.textContent = 'rendu impossible'; att.className = 'att err'; });
-    img.src = d.apercu;
+    img.src = u(d.apercu);
   }
 
   const grid = $('#grid');
@@ -182,8 +188,8 @@ try {
       `<div class="meta"><span class="f">${v.format}</span>` +
       `<span class="c">${v.cible}</span>` +
       `<span class="d">${v.livre} · page ${v.page_css} rendue ${v.rendu}</span>` +
-      `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="dl" href="${v.fichier}" download="${pre}-${v.format}.png">télécharger le PNG</a>` +
-      (v.fichier_jpg ? `<a class="dl" href="${v.fichier_jpg}" download="${pre}-${v.format}.jpg">JPEG, plus léger</a>` : '') +
+      `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="dl" href="${u(v.fichier)}" download="${pre}-${v.format}.png">télécharger le PNG</a>` +
+      (v.fichier_jpg ? `<a class="dl" href="${u(v.fichier_jpg)}" download="${pre}-${v.format}.jpg">JPEG, plus léger</a>` : '') +
       `</div></div>`;
     grid.append(el);
 
@@ -192,7 +198,7 @@ try {
     const img = el.querySelector('img'), att = el.querySelector('.att');
     img.addEventListener('load', () => { img.hidden = false; img.classList.add('vu'); att.remove(); });
     img.addEventListener('error', () => { att.textContent = 'rendu impossible'; att.className = 'att err'; });
-    img.src = v.apercu;
+    img.src = u(v.apercu);
   }
 } catch (e) {
   $('#grid').innerHTML = `<p class="err">${e.message}</p>`;

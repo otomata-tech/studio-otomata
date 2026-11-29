@@ -56,6 +56,7 @@ La règle se décide sur le **pair TCP** (`req.socket.remoteAddress`), jamais su
 | tout pair | `/healthz` | libre (sonde de `update.sh`) |
 | loopback (= Caddy, donc Cloudflare) | `/brand`, `/brand/*` | libre — bypass Access, Cloudflare n'y envoie **pas** de jeton |
 | loopback | tout le reste (IHM, `/kit`, `/api/*`, `/r/*`, `/files/*`, `/openapi.json`…) | jeton Access valide exigé |
+| loopback, mode ERP actif (`STUDIO_CLE_ERP` posée) | tout le reste, **avec** `X-Studio-Assertion` | assertion de l'ERP valide exigée (à la place du jeton Access) |
 | `172.16.16.5` (oto-platform, le backend d'oto) | tout | libre — les agents, connecteur `org:2:http:studio` (`http://172.16.16.3:8100`) |
 | tout autre pair, **réseau privé compris** (Docker de la box, autres machines du PN) | tout | refus |
 
@@ -77,8 +78,67 @@ Chaque refus laisse une ligne au journal avec sa raison (`journalctl -u oto-stud
 Le contrôle a tourné en observation le 13/10/2026, le temps de voir une vraie visite reconnue valide,
 puis il bloque depuis le même jour.
 
-Tests : `node --test 'service/*.test.mjs'` (paire RSA et jeu de clés fabriqués par le test, la prod n'est pas
-sollicitée).
+Tests : `node --test 'service/*.test.mjs'` (paires RSA et Ed25519 et jeu de clés fabriqués par le test, la
+prod n'est pas sollicitée).
+
+#### Derrière la connexion de l'ERP — admin.otomata.tech/studio
+
+Le circuit qui remplacera Access : Caddy sur admin.otomata.tech demande à l'ERP (`forward_auth`) si la
+personne connectée a droit au studio. Si oui, l'ERP répond 200 avec un en-tête `X-Studio-Assertion`, que
+Caddy recopie sur la requête. Le service vérifie cette assertion lui-même (`acces.mjs`,
+`verificateurErp`), pour la même raison qu'il vérifie le jeton Access : un en-tête non signé se forge.
+
+- **Assertion** : JWT EdDSA (Ed25519), signé par la clé de l'ERP. `alg` = `EdDSA` exigé (`none`, HS256,
+  RS256… refusés), `iss` = `admin.otomata.tech` et `aud` = `studio` exacts, `exp` et `iat` à 60 s près, durée
+  de vie (`exp − iat`) de 60 s au plus, `sub` et `email` présents, 4 Ko au plus. Qui a droit au studio, c'est
+  l'ERP qui le décide : le service ne filtre pas le domaine de l'email.
+- **Clé** : la clé publique de l'ERP, PEM SPKI, dans `STUDIO_CLE_ERP` (EnvironmentFile root-only de la box,
+  jamais dans l'unité versionnée ; les `\n` littéraux sont admis, un EnvironmentFile tient sur une ligne).
+  **Absente, le mode ERP est coupé** et Access reste seul : l'en-tête `X-Studio-Assertion` est ignoré. Posée
+  mais illisible, ou pas Ed25519 : le service refuse de démarrer. Le journal dit au démarrage dans quel mode
+  il tourne (`[accès] mode ERP actif …` ou `[accès] mode ERP coupé …`).
+- **Une seule preuve décide** : l'assertion si elle est présente et le mode ERP actif, sinon le jeton Access.
+  Le circuit admin.otomata.tech pose l'assertion, studio.otomata.tech (Access) ne la pose pas.
+- **Préfixe** : Caddy retire `/studio` (`handle_path`) et le dit par `X-Forwarded-Prefix: /studio`. Le routage
+  du service ne change donc pas ; seul ce qui part au navigateur remet le préfixe (`prefixe.mjs`) : les pages
+  reçoivent une balise `<meta name="studio-prefixe">` que leurs scripts lisent pour appeler l'API et
+  ouvrir les chemins rendus par elle (kit, charte, dépôts…), les `href`/`src` écrits en dur sont préfixés,
+  la redirection de la barre finale garde le préfixe, et les liens absolus des rendus (`page`, `files_url`)
+  prennent `https://admin.otomata.tech/studio`. L'en-tête n'est admis **que du loopback et que pour la valeur
+  `/studio`** (liste blanche `PREFIXES`) ; sinon 400, la raison au journal. Sans en-tête, rien ne change.
+  Les agents (réseau privé) ne le posent pas : leurs liens suivent toujours `STUDIO_PUBLIC_URL`.
+
+Le bloc Caddy attendu, dans le vhost admin.otomata.tech (l'adresse de vérification de l'ERP est la sienne) :
+
+```caddy
+redir /studio /studio/ 308
+handle_path /studio/* {
+	# Ni l'assertion ni le préfixe ne viennent du client : on les efface avant de les poser.
+	request_header -X-Studio-Assertion
+	request_header X-Forwarded-Prefix /studio
+	forward_auth 127.0.0.1:<port-erp> {
+		uri /<route de vérification du studio>
+		copy_headers X-Studio-Assertion
+	}
+	reverse_proxy 127.0.0.1:8100
+}
+```
+
+⚠️ **La charte `/brand` est publique** ; sous admin.otomata.tech/studio elle passe par `forward_auth`, donc
+par la connexion. Pour la garder publique, studio.otomata.tech continue de servir `/brand*` en direct
+(sans Access, comme aujourd'hui) et ne redirige que le reste.
+
+**Ordre de bascule** — gestes d'infra, chacun sur go, et dans cet ordre (chaque étape laisse le studio
+joignable) :
+
+1. poser `STUDIO_CLE_ERP` dans l'EnvironmentFile du service, redémarrer, lire `[accès] mode ERP actif` au
+   journal ; studio.otomata.tech marche toujours par Access ;
+2. router admin.otomata.tech/studio (bloc ci-dessus), vérifier une visite et un rendu sous `/studio` ;
+3. rediriger studio.otomata.tech vers `https://admin.otomata.tech/studio{uri}` (sauf `/brand*`, cf. ci-dessus),
+   et poser `STUDIO_PUBLIC_URL=https://admin.otomata.tech/studio` pour que les liens rendus aux agents
+   suivent ;
+4. alors seulement, retirer l'application Access « studio.otomata.tech » (et, plus tard, le code Access de
+   `acces.mjs`).
 
 ### La page `/brand` — la charte, en accès PUBLIC
 

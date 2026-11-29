@@ -1,4 +1,5 @@
 <link rel="icon" href="/favicon.svg">
+<meta name="studio-prefixe" content="">
 <style>
 :root{--bg:#fefcf5;--surface:#fff;--hair:#e9dcb4;--ink:#2c2112;--soft:#4a3a23;--mute:#7a6c50;--faint:#aa9f7e;
   --terra:#d63d0a;--terra-ink:#5a1804;--saffron:#f0b41e;--olive:#8aa620;
@@ -37,6 +38,10 @@ a.back:hover{color:var(--terra)}
 <a class="back" href="/">← tous les rendus</a>
 
 <script type="module">
+// Le préfixe sous lequel le studio est servi ('' sur studio.otomata.tech, '/studio' sous
+// admin.otomata.tech) : posé par le service dans la balise studio-prefixe. Tout chemin du
+// studio écrit ici passe par lui.
+const P = document.querySelector('meta[name="studio-prefixe"]').content;
 const id = location.pathname.split('/').filter(Boolean).pop();
 const card = document.getElementById('card');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -44,7 +49,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 async function draw() {
   let j;
   try {
-    const r = await fetch(`/api/renders/${id}`);
+    const r = await fetch(`${P}/api/renders/${id}`);
     j = await r.json();
     if (!r.ok) throw new Error(j.error || `erreur ${r.status}`);
   } catch (e) {
@@ -82,12 +87,12 @@ async function draw() {
   const view = el('div', 'view');
   if (j.files?.mp4) {
     const v = document.createElement('video');
-    v.src = `/files/${id}/${j.files.mp4}`;
+    v.src = `${P}/files/${id}/${j.files.mp4}`;
     v.controls = true; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
     view.append(v);
   } else if (j.files?.png) {
     const img = document.createElement('img');
-    img.src = `/files/${id}/${j.files.png}`; img.alt = '';
+    img.src = `${P}/files/${id}/${j.files.png}`; img.alt = '';
     view.append(img);
   }
   card.append(view);
@@ -95,7 +100,7 @@ async function draw() {
   const links = el('div', 'links');
   for (const [kind, name] of Object.entries(j.files || {})) {
     const a = el('a', null, `télécharger le ${kind}`);
-    a.href = `/files/${id}/${name}`;
+    a.href = `${P}/files/${id}/${name}`;
     a.download = `${id}.${kind}`;
     links.append(a);
   }

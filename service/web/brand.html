@@ -1,4 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="studio-prefixe" content="">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/favicon.svg">
 <title>charte de marque</title>
@@ -103,10 +104,15 @@ tr:last-child td{border-bottom:0}
 
 <script type="module">
 const $ = s => document.querySelector(s);
+// Le préfixe sous lequel le studio est servi ('' sur studio.otomata.tech, '/studio' sous
+// admin.otomata.tech) : posé par le service dans la balise studio-prefixe. Tout chemin du
+// studio, écrit ici ou rendu par l'API, passe par lui.
+const P = document.querySelector('meta[name="studio-prefixe"]').content;
+const u = s => s.startsWith('/') && !s.startsWith('//') ? P + s : s;
 // Une page pour toutes les marques : /brand est Otomata, /brand/<marque> une autre.
-const suffixe = location.pathname.replace(/^\/brand/, '').replace(/\/$/, '');
+const suffixe = location.pathname.slice(P.length).replace(/^\/brand/, '').replace(/\/$/, '');
 try {
-  const r = await fetch(`/brand${suffixe}/api`);
+  const r = await fetch(`${P}/brand${suffixe}/api`);
   const b = await r.json();
   if (!r.ok) throw new Error(b.error || `erreur ${r.status}`);
   const pre = b.marque.fichiers;
@@ -121,7 +127,7 @@ try {
   }
   $('#intro').textContent = b.intro;
   const mark = b.logos.find(l => l.clef === 'mark');
-  if (mark) document.querySelector('link[rel=icon]').href = mark.svg;
+  if (mark) document.querySelector('link[rel=icon]').href = u(mark.svg);
   // Sous-titres et notes : textes de la marque (service/marques/), balisage compris.
   $('#st-logos').innerHTML = b.sous_titres.logos;
   $('#st-palette').innerHTML = b.sous_titres.palette;
@@ -129,7 +135,7 @@ try {
   if (b.marques.length > 1)
     for (const m of b.marques) {
       const a = document.createElement('a');
-      a.href = m.charte; a.textContent = m.nom;
+      a.href = u(m.charte); a.textContent = m.nom;
       if (m.id === b.marque.id) a.setAttribute('aria-current', 'page');
       $('#marques').append(a);
     }
@@ -137,10 +143,10 @@ try {
   for (const l of b.logos) {
     const el = document.createElement('article');
     el.className = 'c';
-    el.innerHTML = `<div class="vue ${l.fond === 'sombre' ? 'sombre' : ''}"><img alt="${l.nom}" src="${l.svg}"></div>` +
+    el.innerHTML = `<div class="vue ${l.fond === 'sombre' ? 'sombre' : ''}"><img alt="${l.nom}" src="${u(l.svg)}"></div>` +
       `<div class="bas"><div class="n">${l.nom}</div><div class="no">${l.note}</div><div class="px">` +
-      `<a class="fort" href="${l.svg}" download="${pre}-${l.clef}.svg">SVG</a>` +
-      l.png.map(p => `<a href="${p.url}" download="${pre}-${l.clef}-${p.taille}.png">${p.taille}</a>`).join('') +
+      `<a class="fort" href="${u(l.svg)}" download="${pre}-${l.clef}.svg">SVG</a>` +
+      l.png.map(p => `<a href="${u(p.url)}" download="${pre}-${l.clef}-${p.taille}.png">${p.taille}</a>`).join('') +
       `</div></div>`;
     $('#logos').append(el);
   }
@@ -170,7 +176,7 @@ try {
       $('#tons').append(el);
     }
     if (b.generateur)
-      $('#generateur').innerHTML = `<a class="gen" href="${b.generateur.url}">${b.generateur.libelle} →</a>` +
+      $('#generateur').innerHTML = `<a class="gen" href="${u(b.generateur.url)}">${b.generateur.libelle} →</a>` +
         `<span class="gen-note">${b.generateur.note}</span>`;
   }
 
@@ -178,9 +184,9 @@ try {
   for (const ph of b.photos || []) {
     const el = document.createElement('article');
     el.className = 'p';
-    el.innerHTML = `<img alt="${ph.nom}" src="${ph.url}">` +
+    el.innerHTML = `<img alt="${ph.nom}" src="${u(ph.url)}">` +
       `<div class="bas"><div class="n">${ph.nom}</div><div class="no">${ph.role}</div>` +
-      `<div class="px"><a class="fort" href="${ph.url}" download="${pre}-${ph.slug}.jpg">JPG 1024</a></div></div>`;
+      `<div class="px"><a class="fort" href="${u(ph.url)}" download="${pre}-${ph.slug}.jpg">JPG 1024</a></div></div>`;
     $('#photos').append(el);
   }
 
@@ -189,9 +195,9 @@ try {
     const el = document.createElement('article');
     el.className = 'c';
     el.innerHTML = `<div class="vue ${m.fond === 'sombre' ? 'sombre' : m.fond === 'saffran' ? 'saffran' : ''}">` +
-      `<img alt="${m.id}" src="${m.url}"></div>` +
+      `<img alt="${m.id}" src="${u(m.url)}"></div>` +
       `<div class="bas"><div class="n">${m.id}</div><div class="no">${m.sur}</div>` +
-      `<div class="px"><a class="fort" href="${m.url}" download="${pre}-${m.id}.png">PNG ${m.taille}</a></div></div>`;
+      `<div class="px"><a class="fort" href="${u(m.url)}" download="${pre}-${m.id}.png">PNG ${m.taille}</a></div></div>`;
     $('#merch').append(el);
   }
 } catch (e) {

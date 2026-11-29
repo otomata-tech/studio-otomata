@@ -1,4 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="studio-prefixe" content="">
 <link rel="icon" href="/favicon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>oto — studio</title>
@@ -227,8 +228,13 @@ textarea{resize:vertical;min-height:56px}
 
 <script type="module">
 const $ = s => document.querySelector(s);
+// Le préfixe sous lequel le studio est servi ('' sur studio.otomata.tech, '/studio' sous
+// admin.otomata.tech) : posé par le service dans la balise studio-prefixe. Tout chemin du
+// studio, écrit ici ou rendu par l'API, passe par lui.
+const P = document.querySelector('meta[name="studio-prefixe"]').content;
+const u = s => s.startsWith('/') && !s.startsWith('//') ? P + s : s;
 const api = async (path, opts) => {
-  const r = await fetch(path, opts);
+  const r = await fetch(P + path, opts);
   const j = await r.json().catch(() => ({ error: `réponse illisible (${r.status})` }));
   if (!r.ok) throw new Error(j.error || `erreur ${r.status}`);
   return j;
@@ -330,7 +336,7 @@ const atelier = (() => {
     try {
       resultat = await api(`/api/uploads/${sourceId}/derivees`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
-      apres.src = resultat.url + '?t=' + Date.now();
+      apres.src = u(resultat.url) + '?t=' + Date.now();
       el('ate-vue-apres').hidden = false;
       el('ate-garder').disabled = false;
       dit(`${resultat.largeur} × ${resultat.hauteur}${resultat.modele ? ' · ' + resultat.modele : ''}. Comparez, puis gardez.`);
@@ -347,7 +353,7 @@ const atelier = (() => {
   /** @param onGarde reçoit le dépôt dérivé quand l'utilisateur le garde. */
   return function ouvre(id, onGarde) {
     sourceId = id; rendu = onGarde; resultat = null; rects = {}; trace = null;
-    avant.src = `/uploads/${id}`;
+    avant.src = `${P}/uploads/${id}`;
     apres.removeAttribute('src');
     el('ate-vue-apres').hidden = true;
     el('ate-garder').disabled = true;
@@ -389,14 +395,14 @@ function field(f, value, onChange) {
     inp.accept = Object.keys({ 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 }).join(',');
     const vign = document.createElement('img');
     vign.className = 'vign'; vign.alt = '';
-    if (value) vign.src = `/uploads/${value}`; else vign.hidden = true;
+    if (value) vign.src = `${P}/uploads/${value}`; else vign.hidden = true;
     inp.onchange = async () => {
       const fichier = inp.files?.[0];
       if (!fichier) return;
       try {
         say('dépôt de l\'image…');
         const r = await api('/api/uploads', { method: 'POST', headers: { 'Content-Type': fichier.type }, body: fichier });
-        vign.src = r.url; vign.hidden = false;
+        vign.src = u(r.url); vign.hidden = false;
         retouche.hidden = false;
         onChange(r.id);
         say(`image déposée (${Math.round(r.bytes / 1024)} Ko).`);
@@ -413,7 +419,7 @@ function field(f, value, onChange) {
       + '<small>cadre à la souris · couleurs et netteté · retouche IA d\'une zone avec votre consigne</small>';
     retouche.hidden = !value;
     const ouvreAtelier = () => atelier(state[f.key], r => {
-      vign.src = r.url + '?t=' + Date.now(); vign.hidden = false;
+      vign.src = u(r.url) + '?t=' + Date.now(); vign.hidden = false;
       onChange(r.id);
       say(`photo retouchée (${r.largeur} × ${r.hauteur}).`);
     });
@@ -566,7 +572,7 @@ async function preview() {
       body: JSON.stringify({ template: manifest.id, data: state })
     });
     if (request !== previewRequest) return;
-    $('#view').src = url;
+    $('#view').src = u(url);
     say('aperçu à jour.');
   } catch (e) { if (request === previewRequest) say(e.message, true); }
 }
@@ -616,12 +622,12 @@ async function gallery() {
     card.className = 'card';
     if (r.files?.mp4) {
       const v = document.createElement('video');
-      v.src = `/files/${r.id}/${r.files.mp4}`;
+      v.src = `${P}/files/${r.id}/${r.files.mp4}`;
       v.muted = true; v.loop = true; v.playsInline = true; v.controls = true;
       card.append(v);
     } else if (r.files?.png) {
       const img = document.createElement('img');
-      img.src = `/files/${r.id}/${r.files.png}`; img.alt = '';
+      img.src = `${P}/files/${r.id}/${r.files.png}`; img.alt = '';
       card.append(img);
     }
     const meta = document.createElement('div');
@@ -647,7 +653,7 @@ async function gallery() {
     links.className = 's';
     for (const [kind, name] of Object.entries(r.files || {})) {
       const a = document.createElement('a');
-      a.href = `/files/${r.id}/${name}`; a.download = `${r.id}.${kind}`; a.textContent = kind;
+      a.href = `${P}/files/${r.id}/${name}`; a.download = `${r.id}.${kind}`; a.textContent = kind;
       links.append(a);
     }
     // Reprendre : recharger le gabarit ET les données d'un visuel pour en refaire une
@@ -698,8 +704,8 @@ function choisirMarque(id, gabarit) {
   sel.textContent = '';
   for (const t of templates.filter(t => t.marque === marque.id)) sel.append(new Option(t.label, t.id));
   if (gabarit) sel.value = gabarit;
-  $('#lien-kit').href = marque.kit;
-  $('#lien-charte').href = marque.charte;
+  $('#lien-kit').href = u(marque.kit);
+  $('#lien-charte').href = u(marque.charte);
 }
 for (const m of marques) {
   const b = document.createElement('button');

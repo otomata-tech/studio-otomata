@@ -1,6 +1,7 @@
 // API du studio + service de l'IHM. Les humains arrivent par Caddy (loopback), derrière
-// Cloudflare Access ; les agents par le réseau privé. Le service vérifie lui-même le jeton
-// Access de ce qui arrive par Caddy : cf. acces.mjs et README § « Accès ».
+// Cloudflare Access ou de l'ERP (admin.otomata.tech/studio) ; les agents par le réseau privé.
+// Le service vérifie lui-même la preuve de ce qui arrive par Caddy : cf. acces.mjs et README
+// § « Accès ».
 import http from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, extname, basename } from 'node:path';
@@ -15,7 +16,8 @@ import * as marques from './marques.mjs';
 import * as otomata from './marques/otomata.mjs';
 import * as uploads from './uploads.mjs';
 import * as photos from './photos.mjs';
-import { exigence, jetonAccess } from './acces.mjs';
+import { exigence, verifieHumain, assertionErp } from './acces.mjs';
+import { prefixe, page, PREFIXES } from './prefixe.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, '..');
@@ -60,14 +62,23 @@ function purge() {
     rmSync(join(WORK, id), { recursive: true, force: true });
 }
 
+/** Le préfixe de la requête ('' ou '/studio'), cf. prefixe.mjs. Validé à l'entrée du serveur :
+ *  ici, il ne lève plus. */
+const prefixeDe = req => prefixe(req.socket.remoteAddress, req.headers['x-forwarded-prefix']);
+
 /** Un travail tel qu'on le rend au dehors : avec les liens qu'un humain peut ouvrir.
- *  `page` existe dès la création — elle affiche l'attente, puis le visuel. */
-const withLinks = j => ({
-  ...j,
-  page: `${PUBLIC_URL}/r/${j.id}`,
-  files_url: Object.fromEntries(
-    Object.entries(j.files || {}).map(([k, name]) => [k, `${PUBLIC_URL}/files/${j.id}/${name}`]))
-});
+ *  `page` existe dès la création — elle affiche l'attente, puis le visuel. Venue par
+ *  admin.otomata.tech/studio, la requête reçoit les liens de cette adresse-là. */
+const withLinks = (j, req) => {
+  const p = prefixeDe(req);
+  const base = p ? PREFIXES.get(p) : PUBLIC_URL;
+  return {
+    ...j,
+    page: `${base}/r/${j.id}`,
+    files_url: Object.fromEntries(
+      Object.entries(j.files || {}).map(([k, name]) => [k, `${base}/files/${j.id}/${name}`]))
+  };
+};
 
 const previews = new Map();   // aperçus éphémères : id -> { html, at }
 
@@ -130,18 +141,18 @@ const routes = [
     res.end(buf);
   }],
 
-  ['GET', /^\/api\/renders$/, () => ({ renders: listJobs().map(withLinks) })],
+  ['GET', /^\/api\/renders$/, (_a, _b, _res, req) => ({ renders: listJobs().map(j => withLinks(j, req)) })],
 
-  ['GET', /^\/api\/renders\/([\w-]+)$/, ([id]) => {
+  ['GET', /^\/api\/renders\/([\w-]+)$/, ([id], _b, _res, req) => {
     if (!existsSync(jobPath(id))) throw Object.assign(new Error('rendu inconnu'), { status: 404 });
-    return withLinks(readJob(id));
+    return withLinks(readJob(id), req);
   }],
 
   // La page de suivi : une seule adresse à donner, dès le lancement. Elle montre
   // l'attente puis le visuel — c'est ce qu'un agent rend à un humain.
   ['GET', /^\/r\/([\w-]+)$/, (_a, _b, res) => serveWeb('r.html', res)],
 
-  ['POST', /^\/api\/renders$/, async (_, body) => {
+  ['POST', /^\/api\/renders$/, async (_, body, _res, req) => {
     const tpl = templates.get(body.template);
 
     // Les formats sont contrôlés AVEC les champs, pas après : le contrat promet que
@@ -183,7 +194,7 @@ const routes = [
         finished_at: new Date().toISOString() });
     });
 
-    return withLinks(job);
+    return withLinks(job, req);
   }],
 
   // Retirer un rendu : la galerie est partagée, un essai raté ne doit pas y rester
@@ -274,20 +285,24 @@ function serveWeb(name, res) {
   if (!existsSync(p)) throw Object.assign(new Error('introuvable'), { status: 404 });
   // `no-cache` : l'IHM change à chaque déploiement, et un onglet ou un cache resté sur
   // l'ancienne page masque les nouveaux outils (vécu : l'atelier photo « introuvable »).
+  // Une page HTML reçoit le préfixe de la requête (cf. prefixe.mjs) ; le reste part tel quel.
+  const brut = readFileSync(p);
+  const corps = extname(p) === '.html' ? page(brut.toString('utf8'), prefixeDe(res.req)) : brut;
   res.writeHead(200, { 'Content-Type': MIME[extname(p)] || 'text/plain', 'Cache-Control': 'no-cache' });
-  res.end(readFileSync(p));
+  res.end(corps);
 }
 
 /* ---------- accès ---------- */
 
-/** La requête a-t-elle le droit de passer ? Décidé AVANT tout routage, sur le pair TCP et le
- *  jeton Access (cf. acces.mjs). Un refus est journalisé avec sa raison, qui ne part pas au client. */
+/** La requête a-t-elle le droit de passer ? Décidé AVANT tout routage, sur le pair TCP et,
+ *  pour un humain, le jeton Access ou l'assertion de l'ERP (cf. acces.mjs). Un refus est
+ *  journalisé avec sa raison, qui ne part pas au client. */
 async function autorise(req, chemin) {
   const pair = req.socket.remoteAddress;
   const besoin = exigence(pair, chemin);
   if (besoin === 'libre') return true;
   const verdict = besoin === 'refus' ? { ok: false, raison: 'pair non autorisé' }
-    : await jetonAccess.verifie(req.headers['cf-access-jwt-assertion']);
+    : await verifieHumain(req.headers);
   if (!verdict.ok) console.error(`[accès] ${req.method} ${chemin} pair=${pair} → refusé : ${verdict.raison}`);
   return verdict.ok;
 }
@@ -306,9 +321,15 @@ const server = http.createServer(async (req, res) => {
     // Sans détail : la raison du refus reste dans le journal, pas dans la réponse.
     if (!await autorise(req, url.pathname))
       throw Object.assign(new Error('accès refusé'), { status: 403 });
-    // `/brand/` et `/kit/cowork/` : la barre finale renvoie vers l'adresse sans barre.
+    // Le préfixe (X-Forwarded-Prefix) : refusé s'il ne vient pas de Caddy ou sort de la liste.
+    // Comme pour l'accès, la raison ne va qu'au journal.
+    let p;
+    try { p = prefixeDe(req); }
+    catch (e) { console.error(`[accès] ${req.method} ${url.pathname} → refusé : ${e.raison}`); throw e; }
+    // `/brand/` et `/kit/cowork/` : la barre finale renvoie vers l'adresse sans barre, préfixe
+    // compris (sans lui, le navigateur sortirait de /studio).
     if (req.method === 'GET' && url.pathname.length > 1 && url.pathname.endsWith('/')) {
-      res.writeHead(301, { Location: url.pathname.replace(/\/+$/, '') + url.search });
+      res.writeHead(301, { Location: p + url.pathname.replace(/\/+$/, '') + url.search });
       return res.end();
     }
     for (const [method, re, handler, opts] of routes) {
@@ -375,4 +396,9 @@ function readBody(req) {
   });
 }
 
+// Le mode ERP se lit au journal dès le démarrage : c'est par là qu'infra vérifie que la clé
+// posée a bien été prise (ou que le studio est encore sur Access seul).
+console.error(assertionErp
+  ? '[accès] mode ERP actif : X-Studio-Assertion (Ed25519, STUDIO_CLE_ERP) ou jeton Access'
+  : '[accès] mode ERP coupé (STUDIO_CLE_ERP absente) : jeton Access seul');
 server.listen(PORT, HOST, () => console.error(`[studio] prêt → http://${HOST}:${PORT}`));

@@ -20,5 +20,5 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - name: Intégrité du studio (modules, imports, JSON, CSS)
         run: node .github/check.mjs
-      - name: Contrôle d'accès (jeton Cloudflare Access, règle par pair)
+      - name: Contrôle d'accès (assertion de l'ERP, règle par pair) et en-têtes
         run: node --test 'service/*.test.mjs'

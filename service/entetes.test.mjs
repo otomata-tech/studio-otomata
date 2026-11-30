@@ -1,7 +1,7 @@
 // Tests des en-têtes de sécurité (README § « Même origine que l'admin ») : `node --test 'service/*.test.mjs'`.
-// Les familles de routes sont vérifiées sur le VRAI serveur, lancé sur un port libre, en mode ERP
-// avec une paire Ed25519 fabriquée ici (comme acces-erp.test.mjs) : aucune clé de la prod, aucun
-// rendu Chrome (les routes testées n'en déclenchent pas).
+// Les familles de routes sont vérifiées sur le VRAI serveur, lancé sur un port libre avec la clé
+// publique d'une paire Ed25519 fabriquée ici (comme acces-erp.test.mjs) : aucune clé de la prod,
+// aucun rendu Chrome (les routes testées n'en déclenchent pas).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -151,6 +151,10 @@ test('API, erreurs, favicon : politique de contenu', async () => {
   }
   const r = await fetch(base + '/api/templates');   // refusé (pas de preuve) : fermé aussi
   assert.equal(r.status, 403); contenu(r, '403');
+  // L'ancien jeton de Cloudflare Access n'ouvre plus rien : seule l'assertion de l'ERP compte.
+  const access = await fetch(base + '/api/templates', { headers: { 'Cf-Access-Jwt-Assertion': 'a.b.c' } });
+  await access.arrayBuffer();
+  assert.equal(access.status, 403);
 });
 
 test('aperçu de gabarit : sandbox allow-scripts, et l\'iframe de l\'IHM sans allow-same-origin', async () => {

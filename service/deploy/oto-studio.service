@@ -12,16 +12,15 @@ Restart=on-failure
 RestartSec=5
 
 # Deux chemins d'accès, deux publics :
-#   · les HUMAINS passent par Caddy (443) et Cloudflare Access — app « studio.otomata.tech »
-#     (ex-studio.oto.zone, qui redirige), règle `email_domain otomata.tech` ;
+#   · les HUMAINS passent par Caddy (443) sur admin.otomata.tech/studio, derrière la
+#     connexion de l'ERP, qui pose une assertion signée que le service vérifie avec
+#     STUDIO_CLE_ERP (la charte /brand, publique, passe par studio.otomata.tech/brand) ;
 #   · les AGENTS passent par le Private Network (172.16.16.0/22), sans Cloudflare et sans
-#     secret : c'est le montage du pont Movinmotion. Nécessaire parce que le connecteur
-#     `http` d'oto ne sait poser QU'UN en-tête, là où Access en exige deux — il ne peut
-#     donc pas franchir Access, quoi qu'on fasse.
+#     secret : c'est le montage du pont Movinmotion.
 # D'où l'écoute sur 0.0.0.0 : ce qui ferme la porte côté Internet est le groupe de
 # sécurité `otomata-0-sg` (politique inbound = drop ; seuls 80, 443, 45876 depuis le hub
 # de supervision, et ANY depuis 172.16.16.0/22). Le port 8100 n'y est PAS ouvert
-# publiquement. Le service ne laisse passer SANS jeton que l'adresse exacte des agents
+# publiquement. Le service ne laisse passer SANS assertion que l'adresse exacte des agents
 # (oto-platform, constante AGENTS de service/acces.mjs) et refuse tout autre pair direct,
 # réseau privé compris.
 Environment=STUDIO_HOST=0.0.0.0
@@ -30,11 +29,15 @@ Environment=STUDIO_CHROME=/usr/bin/google-chrome
 Environment=STUDIO_CHROME_IDLE_MS=600000
 Environment=STUDIO_KEEP=60
 
-# Les secrets ne sont PAS dans cette unité, qui est versionnée : ils vivent dans un
-# fichier 600 sur la box, dont la valeur de référence est un item 1Password. Le `-` rend
-# le fichier facultatif — sans lui, le studio démarre et rend des visuels, seule la
-# retouche IA de l'atelier photo répond 503 avec son motif.
-#   GEMINI_API_KEY — « Google Gemini — API modèle d'image (plateforme oto) », coffre oto
+# L'environnement propre à la box n'est PAS dans cette unité, qui est versionnée : il vit
+# dans /opt/oto-studio/.env, fichier 600 root sur la box.
+#   STUDIO_CLE_ERP — OBLIGATOIRE : la clé publique de l'ERP (PEM SPKI Ed25519, sur une ligne
+#     avec des \n littéraux), qui vérifie l'assertion des humains. Absente ou illisible, le
+#     service refuse de démarrer (« [accès] démarrage refusé : … » au journal).
+#   GEMINI_API_KEY — facultative : « Google Gemini — API modèle d'image (plateforme oto) »,
+#     coffre oto 1Password. Sans elle, seule la retouche IA de l'atelier photo répond 503.
+# Le `-` laisse au service le soin de dire ce qui manque : sans le fichier, c'est son message
+# sur STUDIO_CLE_ERP qu'on lit au journal.
 EnvironmentFile=-/opt/oto-studio/.env
 
 # ⚠️ SANS CES TROIS LIGNES, RIEN NE PLAFONNE CE SERVICE. Les garde-fous mémoire posés

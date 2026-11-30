@@ -214,7 +214,7 @@ node service/server.mjs          # → http://127.0.0.1:8100 (STUDIO_PORT, STUDI
 | `service/photos.mjs` | l'**atelier photo** : recadrer, égaliser, et retoucher **une zone** au modèle d'image. Le résultat est un dépôt dérivé, réutilisable par tous les gabarits ; l'originale reste intacte. |
 | `service/photo-ops.js` | les **formules d'image**, en arithmétique pure sur des pixels RGBA (niveaux liés, sigmoïde, HSL, masque flou en fenêtre glissante). Tourne dans le Chrome du service, et tel quel dans Node pour être comparé à sa référence. |
 | `service/web/index.html` | l'IHM : formulaire **dérivé du manifeste**, aperçu, galerie des rendus avec leur statut. |
-| `service/brand.mjs` + `web/brand.html` | la page **`/brand`** : la charte en accès **public** (mark, palette lue dans `brand/theme/theme.css`, typo, fichiers d'impression du merch). Préfixe unique pour qu'un seul bypass Cloudflare Access l'ouvre sans ouvrir le générateur. |
+| `service/brand.mjs` + `web/brand.html` | la page **`/brand`** : la charte en accès **public** (mark, palette lue dans `brand/theme/theme.css`, typo, fichiers d'impression du merch). Préfixe unique, le seul public : il s'ouvre sans ouvrir le générateur. |
 | `service/kit.mjs` + `web/kit.html` | la page **`/kit`** : les visuels FIXES de la marque (un par emplacement LinkedIn), rendus au premier accès puis gardés en cache sous une empreinte des sources. L'IHM est un générateur ; le kit, un endroit où retrouver. |
 
 **API** — `GET /api/templates` · `GET /api/templates/:id` (manifeste + `example`) · `GET /api/kit` ·
@@ -227,10 +227,9 @@ node service/server.mjs          # → http://127.0.0.1:8100 (STUDIO_PORT, STUDI
 Le code HTTP ne se dérive **jamais** du corps : un travail porte son propre `status` métier
 (`en_cours` / `fini` / `échoué`), les échecs passent par une exception portant son code.
 
-**Auth : aucune, volontairement.** Le service écoute en **loopback** ; l'exposition passe par
-Caddy et l'authentification par **Cloudflare Access** devant le vhost — même patron que
-`mucho.oto.zone` (cf. `/data/infra/Caddyfile`). ⚠️ Conséquence directe : **le record DNS ne se
-crée qu'une fois la politique Access posée**, jamais avant.
+**Accès** : les humains passent par la connexion de l'ERP (`admin.otomata.tech/studio`), dont le
+service vérifie lui-même l'assertion signée ; les agents par le réseau privé ; la charte `/brand` est
+publique. Détail : `service/README.md` § « Accès ».
 
 Repères mesurés sur ce poste (28 cœurs) : une carte en PNG ≈ 1 s ; la même en PNG + MP4
 (121 images) ≈ 13 s. Sur un vCPU de box, compter plusieurs fois plus.

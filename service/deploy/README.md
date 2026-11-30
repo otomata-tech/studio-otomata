@@ -43,19 +43,20 @@ parallèle : la pointe du service reste `max(rendu, photo)`, pas leur somme.
 # 1. le code
 git clone git@github.com:otomata-tech/studio-otomata.git /opt/oto-studio
 
-# 2. l'unité
+# 2. l'environnement : /opt/oto-studio/.env (600 root), avec STUDIO_CLE_ERP, la clé publique
+#    de l'ERP — OBLIGATOIRE, sans elle le service refuse de démarrer (cf. oto-studio.service)
+
+# 3. l'unité
 scp service/deploy/oto-studio.service otomata-0:/tmp/
 ssh otomata-0 'sudo cp /tmp/oto-studio.service /etc/systemd/system/ && sudo systemctl daemon-reload'
 
-# 3. démarrage + vérification des plafonds mémoire (ils ne sont PAS optionnels)
+# 4. démarrage + vérification des plafonds mémoire (ils ne sont PAS optionnels)
 ssh otomata-0 'sudo systemctl enable --now oto-studio && \
   systemctl show oto-studio -p MemoryMax -p MemoryHigh -p MemorySwapMax && \
-  curl -s localhost:8100/healthz'
+  curl -s localhost:8100/healthz && journalctl -u oto-studio -n 5 | grep -F "[accès]"'
 
-# 4. Cloudflare Access AVANT le DNS (l'ordre compte : voir plus bas)
-# 5. le vhost : recopier service/deploy/caddy-studio.snippet dans /data/infra/Caddyfile,
+# 5. les vhosts : recopier service/deploy/caddy-studio.snippet dans /data/infra/Caddyfile,
 #    commit, puis /data/infra/scripts/deploy-caddy.sh (jamais de scp à la main)
-# 6. le record DNS studio.otomata.tech (proxied) — EN DERNIER
 ```
 
 ## Déploiement continu : la box tire, personne ne pousse
@@ -93,31 +94,16 @@ reste en avance et le passage suivant retentera, donc **c'est le dépôt qu'il f
 ⚠️ Conséquence à assumer : **tout push sur `main` part en ligne dans les deux minutes.** C'est
 le régime « main = preprod » du reste de la plateforme, appliqué à un outil interne.
 
-## L'ordre n'est pas négociable
+## Qui entre, et par où
 
-Le service ne connaît pas les comptes : il vérifie le jeton émis par Cloudflare Access (depuis
-le 13/10/2026, cf. `../README.md` § « Accès »), ce qui suppose l'application Access en place —
-sans elle, aucun jeton, et tout humain est refusé. Tant que la
-politique Cloudflare Access n'est pas posée, le nom `studio.otomata.tech` ne doit pas résoudre : créer le DNS d'abord, c'est
-publier un pilote de rendu ouvert. C'est la règle déjà écrite pour `mucho.oto.zone`, pour
-exactement la même raison.
+Le service ne connaît pas les comptes : il vérifie l'assertion que l'ERP signe pour chaque
+requête d'un humain sous `admin.otomata.tech/studio`, avec la clé publique `STUDIO_CLE_ERP`
+(cf. `../README.md` § « Accès »). Qui a droit au studio se règle dans l'ERP. Les agents passent
+par le **réseau privé** (`http://172.16.16.3:8100`), pas par un vhost — cf. `service/README.md` ;
+la charte `/brand` est publique, servie par `studio.otomata.tech/brand`. Ne pas ouvrir l'API en
+anonyme pour « faire marcher » un chemin qui n'a pas lieu d'être.
 
-### La politique Access, concrètement
-
-Dans Zero Trust → Access → Applications, une application **self-hosted** :
-
-| champ | valeur |
-|---|---|
-| domaine | `studio.otomata.tech` (chemin vide : toute l'app, IHM **et** API) |
-| politique | *Allow* sur `Emails` → les comptes d'Otomata qui doivent produire des visuels |
-| durée de session | 24 h suffit (l'IHM ne garde aucun état côté navigateur) |
-
-⚠️ **Access ne sert PAS aux agents, et ne le peut pas** (tranché le 02/09/2026). Il exige
-deux en-têtes ; le connecteur `http` d'oto n'en pose qu'un (`providers/http.py` : le mode
-`header` a un seul couple `header_name`/`token`). Un jeton de service ne changerait rien à
-ça. Les agents passent donc par le **réseau privé** (`http://172.16.16.3:8100`), pas par ce
-vhost — cf. `service/README.md`. Ne pas ouvrir l'API en anonyme pour « faire marcher »
-un chemin qui n'a pas lieu d'être.
+*(Jusqu'au 30/11/2026, Cloudflare Access ; depuis, la connexion de l'ERP.)*
 
 ## État
 
@@ -125,10 +111,13 @@ un chemin qui n'a pas lieu d'être.
 au démarrage, port **8100** inscrit dans `/opt/ports.conf`, vhost `studio.oto.zone` fermé
 par Cloudflare Access, connecteur `http` d'org (`org:2:http:studio`) sur l'adresse privée.
 
-**Déplacé le 2026-10-13 sur `studio.otomata.tech`** (ex-studio.oto.zone, qui redirige en 301 à vie) :
-deux apps Access jumelles (le nom nu, et `/brand` en bypass) créées avant le DNS. L'ancien nom, son
-record DNS et ses deux apps Access restent en place : les signatures mail déjà envoyées y chargent
-`/brand/logo/mark-256.png`. Les agents, sur le réseau privé, ne sont pas concernés.
+**Déplacé le 2026-10-13 sur `studio.otomata.tech`** (ex-studio.oto.zone, qui redirige en 301 à vie).
+L'ancien nom, son record DNS et ses deux apps Access restent en place : les signatures mail déjà
+envoyées y chargent `/brand/logo/mark-256.png`. Les agents, sur le réseau privé, ne sont pas concernés.
+
+**Servi sous `admin.otomata.tech/studio` depuis le 2026-11-30**, derrière la connexion de l'ERP
+(`STUDIO_CLE_ERP` posée dans `/opt/oto-studio/.env`). `studio.otomata.tech` ne sert plus que `/brand`
+en direct et redirige le reste ; ses apps Cloudflare Access sont supprimées.
 
 Mesures réelles sur la box (à jour du passage des images intermédiaires en JPEG) :
 

@@ -1,7 +1,6 @@
-// API du studio + service de l'IHM. Les humains arrivent par Caddy (loopback), derrière
-// Cloudflare Access ou de l'ERP (admin.otomata.tech/studio) ; les agents par le réseau privé.
-// Le service vérifie lui-même la preuve de ce qui arrive par Caddy : cf. acces.mjs et README
-// § « Accès ».
+// API du studio + service de l'IHM. Les humains arrivent par Caddy (loopback), derrière la
+// connexion de l'ERP (admin.otomata.tech/studio) ; les agents par le réseau privé. Le service
+// vérifie lui-même l'assertion de l'ERP : cf. acces.mjs et README § « Accès ».
 import http from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, extname, basename } from 'node:path';
@@ -16,7 +15,7 @@ import * as marques from './marques.mjs';
 import * as otomata from './marques/otomata.mjs';
 import * as uploads from './uploads.mjs';
 import * as photos from './photos.mjs';
-import { exigence, verifieHumain, assertionErp } from './acces.mjs';
+import { exigence, cleErpDepuisEnv, verificateurErp } from './acces.mjs';
 import { prefixe, page, PREFIXES } from './prefixe.mjs';
 import { parDefaut, cspPage, CSP_APERCU, ATTACHEMENT } from './entetes.mjs';
 
@@ -30,6 +29,15 @@ const KEEP = Number(process.env.STUDIO_KEEP || 60);   // travaux gardés dans la
 // par laquelle un agent l'appelle (réseau privé) : un agent qui rend un lien doit rendre
 // celui qu'on peut ouvrir dans un navigateur, pas son propre chemin d'accès.
 const PUBLIC_URL = (process.env.STUDIO_PUBLIC_URL || 'https://studio.otomata.tech').replace(/\/+$/, '');
+
+// La clé de l'ERP est lue avant tout : sans elle, aucun humain n'entre, et le service ne démarre pas.
+let assertionErp;
+try {
+  assertionErp = verificateurErp({ cle: cleErpDepuisEnv() });
+} catch (e) {
+  console.error(`[accès] démarrage refusé : ${e.message}`);
+  process.exit(1);
+}
 
 mkdirSync(WORK, { recursive: true });
 
@@ -307,14 +315,14 @@ function serveWeb(name, res) {
 /* ---------- accès ---------- */
 
 /** La requête a-t-elle le droit de passer ? Décidé AVANT tout routage, sur le pair TCP et,
- *  pour un humain, le jeton Access ou l'assertion de l'ERP (cf. acces.mjs). Un refus est
- *  journalisé avec sa raison, qui ne part pas au client. */
-async function autorise(req, chemin) {
+ *  pour un humain, l'assertion de l'ERP (cf. acces.mjs). Un refus est journalisé avec sa
+ *  raison, qui ne part pas au client. */
+function autorise(req, chemin) {
   const pair = req.socket.remoteAddress;
   const besoin = exigence(pair, chemin);
   if (besoin === 'libre') return true;
   const verdict = besoin === 'refus' ? { ok: false, raison: 'pair non autorisé' }
-    : await verifieHumain(req.headers);
+    : assertionErp.verifie(req.headers['x-studio-assertion']);
   if (!verdict.ok) console.error(`[accès] ${req.method} ${chemin} pair=${pair} → refusé : ${verdict.raison}`);
   return verdict.ok;
 }
@@ -333,7 +341,7 @@ const server = http.createServer(async (req, res) => {
     if (/\.\.|%2e|\\/i.test(brut) || brut !== url.pathname)
       throw Object.assign(new Error('chemin refusé'), { status: 400 });
     // Sans détail : la raison du refus reste dans le journal, pas dans la réponse.
-    if (!await autorise(req, url.pathname))
+    if (!autorise(req, url.pathname))
       throw Object.assign(new Error('accès refusé'), { status: 403 });
     // Le préfixe (X-Forwarded-Prefix) : refusé s'il ne vient pas de Caddy ou sort de la liste.
     // Comme pour l'accès, la raison ne va qu'au journal.
@@ -410,9 +418,5 @@ function readBody(req) {
   });
 }
 
-// Le mode ERP se lit au journal dès le démarrage : c'est par là qu'infra vérifie que la clé
-// posée a bien été prise (ou que le studio est encore sur Access seul).
-console.error(assertionErp
-  ? '[accès] mode ERP actif : X-Studio-Assertion (Ed25519, STUDIO_CLE_ERP) ou jeton Access'
-  : '[accès] mode ERP coupé (STUDIO_CLE_ERP absente) : jeton Access seul');
+console.error('[accès] clé de l\'ERP chargée (STUDIO_CLE_ERP)');
 server.listen(PORT, HOST, () => console.error(`[studio] prêt → http://${HOST}:${PORT}`));

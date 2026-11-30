@@ -140,7 +140,14 @@ export function render(job) {
   return chain;
 }
 
-async function doRender({ html, dir, width, height, fps = 25, formats, scale = 1, transparent = false, jpeg = 0 }) {
+/** La page du gabarit (données saisies, exécutable) ne survit pas au rendu, réussi ou non : un
+ *  échec la laissait dans le dossier du travail, à côté des fichiers que le service publie. */
+async function doRender(job) {
+  try { return await rendre(job); }
+  finally { rmSync(`${job.dir}/page.html`, { force: true }); }
+}
+
+async function rendre({ html, dir, width, height, fps = 25, formats, scale = 1, transparent = false, jpeg = 0 }) {
   await chrome();
   mkdirSync(dir, { recursive: true });
   const htmlPath = `${dir}/page.html`;
@@ -230,7 +237,6 @@ async function doRender({ html, dir, width, height, fps = 25, formats, scale = 1
     if (!formats.includes('mp4')) { rmSync(mp4, { force: true }); delete files.mp4; }
   }
 
-  rmSync(htmlPath, { force: true });
   return { files, ms: Date.now() - started };
 }
 

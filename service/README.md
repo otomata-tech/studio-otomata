@@ -140,6 +140,22 @@ joignable) :
 4. alors seulement, retirer l'application Access « studio.otomata.tech » (et, plus tard, le code Access de
    `acces.mjs`).
 
+#### Même origine que l'admin
+
+Sous admin.otomata.tech/studio, le studio partage l'**origine** de l'admin de l'ERP : un script qui
+s'exécuterait dans un contenu servi par le studio (un SVG ou un HTML déposé, l'aperçu d'un gabarit bâti
+avec des données saisies, la page d'un rendu restée sur le disque) tournerait chez l'admin, avec la
+session de la personne connectée, et pourrait appeler l'API de l'ERP. La parade, dans `entetes.mjs`,
+vaut pour toutes les adresses (studio.otomata.tech et sa charte publique, /studio, le réseau privé) :
+toute réponse part avec `X-Content-Type-Options: nosniff` et `Content-Security-Policy: sandbox`
+**sans `allow-same-origin`** (origine opaque, aucun script) ; seules les pages de l'IHM (`web/*.html`)
+reçoivent leur propre CSP (`default-src 'self'`, scripts admis par leur empreinte sha256, pas
+d'`unsafe-eval`, `frame-ancestors 'self'`). L'aperçu (`/previews/*`) s'affiche dans une
+`<iframe sandbox="allow-scripts">` et part sous `sandbox allow-scripts` : ses animations tournent, hors de
+l'origine et sans réseau. Un dépôt prend le type que révèlent ses octets (JPEG, PNG, WebP, rien
+d'autre : un SVG est refusé) et se sert en pièce jointe ; `/files/*` ne sert que png, jpg, gif et mp4.
+Tests : `service/entetes.test.mjs`, sur le vrai serveur.
+
 ### La page `/brand` — la charte, en accès PUBLIC
 
 `GET /brand` : le mark et ses déclinaisons, la palette, la typographie, les fichiers d'impression

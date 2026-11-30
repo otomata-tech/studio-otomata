@@ -4,8 +4,8 @@
 //
 // Adresses : la marque par défaut, Otomata, garde les siennes (/kit, /brand, /api/kit, /brand/api) ;
 // une autre marque les prend sous son identifiant (/kit/cowork, /brand/cowork, /api/kit/cowork,
-// /brand/cowork/api). ⚠️ Tout ce qui est sous /brand est PUBLIC (bypass Cloudflare Access sur le
-// préfixe) : une marque ajoutée y publie sa charte, et rien d'autre.
+// /brand/cowork/api). ⚠️ Tout ce qui est sous /brand est PUBLIC (servi sans connexion, cf. acces.mjs) :
+// une marque ajoutée y publie sa charte, et rien d'autre.
 //
 // Forme d'une marque (cf. marques/otomata.mjs, marques/cowork.mjs) :
 //   id, nom, fichiers (préfixe des noms de fichiers téléchargés),

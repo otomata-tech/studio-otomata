@@ -3,8 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { verificateurErp, cleErpDepuisEnv, verifieHumain, assertionErp, exigence,
-  EMETTEUR_ERP, AUD_ERP } from './acces.mjs';
+import { verificateurErp, cleErpDepuisEnv, EMETTEUR_ERP, AUD_ERP } from './acces.mjs';
 import { prefixe, page, PREFIXES, BALISE } from './prefixe.mjs';
 
 const paire = () => generateKeyPairSync('ed25519');
@@ -68,41 +67,15 @@ test('tolérance d\'horloge : 30 s après exp passent, 2 min non', () => {
   assert.equal(erp.verifie(assertion({ iat: t - 180, exp: t - 120 })).ok, false);
 });
 
-test('clé de l\'environnement : absente = mode coupé, présente = Ed25519 exigée', () => {
-  assert.equal(cleErpDepuisEnv({}), null);
-  assert.equal(cleErpDepuisEnv({ STUDIO_CLE_ERP: '' }), null);
+test('clé de l\'environnement : obligatoire, Ed25519 exigée', () => {
+  assert.throws(() => cleErpDepuisEnv({}), /STUDIO_CLE_ERP absente/);
+  assert.throws(() => cleErpDepuisEnv({ STUDIO_CLE_ERP: '' }), /STUDIO_CLE_ERP absente/);
   assert.equal(cleErpDepuisEnv({ STUDIO_CLE_ERP: pem }).asymmetricKeyType, 'ed25519');
   // Un EnvironmentFile tient sur une ligne : les \n littéraux sont admis.
   assert.equal(cleErpDepuisEnv({ STUDIO_CLE_ERP: pem.replace(/\n/g, '\\n') }).asymmetricKeyType, 'ed25519');
-  // Posée de travers : le service ne démarre pas, plutôt que de passer pour « coupé ».
-  assert.throws(() => cleErpDepuisEnv({ STUDIO_CLE_ERP: 'pas une clé' }));
+  assert.throws(() => cleErpDepuisEnv({ STUDIO_CLE_ERP: 'pas une clé' }), /STUDIO_CLE_ERP illisible/);
   const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({ format: 'pem', type: 'spki' });
   assert.throws(() => cleErpDepuisEnv({ STUDIO_CLE_ERP: rsa }), /Ed25519 attendue/);
-  if (process.env.STUDIO_CLE_ERP === undefined) assert.equal(assertionErp, null, 'prod sans clé : mode coupé');
-});
-
-/** Un faux vérificateur Access : n'accepte que le jeton « bon-jeton-access ». */
-const access = { verifie: async j => j === 'bon-jeton-access' ? { ok: true, email: 'a@otomata.tech' }
-  : { ok: false, raison: j ? 'signature invalide' : 'jeton absent' } };
-
-test('humain derrière Caddy : Access toujours accepté, assertion si le mode ERP est actif', async () => {
-  const actif = { access, erp };
-  assert.equal((await verifieHumain({ 'cf-access-jwt-assertion': 'bon-jeton-access' }, actif)).ok, true);
-  assert.equal((await verifieHumain({ 'x-studio-assertion': assertion() }, actif)).ok, true);
-  assert.equal((await verifieHumain({ 'x-studio-assertion': assertion({ aud: 'x' }) }, actif)).raison, 'audience inattendue');
-  assert.equal((await verifieHumain({}, actif)).raison, 'jeton absent');
-});
-
-test('mode ERP coupé : l\'assertion est ignorée, Access reste seul', async () => {
-  const coupe = { access, erp: null };
-  assert.deepEqual(await verifieHumain({ 'x-studio-assertion': assertion() }, coupe), { ok: false, raison: 'jeton absent' });
-  assert.equal((await verifieHumain({ 'x-studio-assertion': assertion(), 'cf-access-jwt-assertion': 'bon-jeton-access' }, coupe)).ok, true);
-});
-
-test('la règle sur le pair TCP ne change pas', () => {
-  assert.equal(exigence('127.0.0.1', '/api/renders'), 'jeton');
-  assert.equal(exigence('172.16.16.5', '/api/renders'), 'libre');
-  assert.equal(exigence('172.16.16.3', '/api/renders'), 'refus');
 });
 
 test('préfixe : absent = racine, /studio admis depuis le loopback seulement', () => {

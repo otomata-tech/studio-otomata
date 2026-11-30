@@ -1,36 +1,57 @@
-# --- studio.otomata.tech — studio de visuels (API + IHM, :8100) ---------------
-#     Ex-studio.oto.zone, déplacé le 13/10/2026 (l'ancien nom redirige, bloc suivant).
-#     Le service vérifie lui-même le jeton Cloudflare Access (Cf-Access-Jwt-Assertion :
-#     signature, audience, compte otomata.tech) depuis le 13/10/2026 : sans jeton
-#     valide, 403 — sauf /brand, public, et les agents (pair 172.16.16.5 exactement).
-#     Ce jeton n'existe que si Access est en place : l'app Access DOIT exister AVANT
-#     le record DNS (même règle que mucho.oto.zone, plus bas dans ce fichier).
-#     Recréer l'app change son AUD : le relever dans service/acces.mjs du studio,
-#     sinon tout humain est refusé.
-#     Les agents passent par le réseau privé (172.16.16.3:8100), pas par ce nom.
+# Copie de référence des blocs du studio dans /data/infra/Caddyfile (box otomata-0), qui fait foi.
+# Déploiement : /data/infra/scripts/deploy-caddy.sh, jamais de scp à la main.
 #
-#     Access (posé le 13/10/2026, avant le DNS) :
-#       - app « studio.otomata.tech » (ace77468-…) : règle « Comptes otomata.tech »
-#         (email_domain), session 24 h ;
-#       - app « studio.otomata.tech/brand » (a965f2d4-…) : Bypass → Everyone. Le
-#         chemin le plus spécifique gagne : seuls /brand et /brand/* sont publics
-#         (charte de marque, logos des signatures mail), tout le reste reste fermé.
-#     Un jeton de service viendra s'y ajouter le jour où le connecteur http d'oto
-#     appellera /api/* par ce nom (en-têtes CF-Access-Client-Id / -Secret —
-#     cf. cloudflare-tunnel-ssh.md).
-#
-#     Copie de référence du bloc de /data/infra/Caddyfile (box otomata-0), qui fait foi.
-#     Déploiement : /data/infra/scripts/deploy-caddy.sh, jamais de scp à la main.
+# Jusqu'au 30/11/2026, studio.otomata.tech était fermé par Cloudflare Access ; depuis, les humains
+# entrent par la connexion de l'ERP sous admin.otomata.tech/studio, et le service vérifie lui-même
+# l'assertion que l'ERP signe (service/acces.mjs, clé STUDIO_CLE_ERP). Les agents passent par le
+# réseau privé (172.16.16.3:8100), pas par ces noms.
+
+# --- admin.otomata.tech — la partie /studio du vhost de l'ERP (erp.service :8160) ----------
+#     Extrait : dans le Caddyfile, ces directives sont dans le `route { … }` du vhost, après
+#     `import cloudflare_seulement`, et avant le `handle` qui sert l'ERP. Sans `route`, Caddy
+#     trie les directives dans SON ordre, et `request_header` passerait APRÈS `forward_auth`,
+#     ce qui effacerait l'assertion de l'ERP.
+	redir /studio /studio/ 308
+	# handle_path retire le préfixe : le studio sert à la racine et apprend son préfixe par
+	# X-Forwarded-Prefix (lu depuis le loopback seulement, valeur /studio seulement).
+	handle_path /studio/* {
+		route {
+			# Une assertion envoyée par le client ne passe jamais : seule celle de l'ERP arrive au studio.
+			request_header -X-Studio-Assertion
+			request_header X-Forwarded-Prefix /studio
+			forward_auth 127.0.0.1:8160 {
+				uri /api/studio/verifier
+				header_up Host admin.otomata.tech
+				header_up X-Forwarded-Uri {http.request.orig_uri}
+				header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+				copy_headers X-Studio-Assertion
+			}
+			# Les cookies de l'ERP (session de l'admin) ne vont pas au studio, qui ne lit que l'assertion.
+			request_header -Cookie
+			reverse_proxy 127.0.0.1:8100 {
+				# Un rendu peut occuper la file : la requête de création répond tout de suite
+				# (le travail part en fond), mais les listes attendent le disque.
+				transport http {
+					read_timeout 120s
+				}
+			}
+		}
+	}
+
+# --- studio.otomata.tech — la charte publique, et une redirection pour le reste ------------
+#     Ex-studio.oto.zone, déplacé le 13/10/2026. Seuls /brand et /brand/* sont servis ici, en
+#     direct et au public (charte de marque, logos des signatures mail) ; tout le reste part
+#     vers admin.otomata.tech/studio.
 studio.otomata.tech {
 	tls /etc/caddy/origin-certs/otomata-tech.pem /etc/caddy/origin-certs/otomata-tech.key
-
-	# Le service sert l'IHM, l'API, les aperçus et les fichiers produits : un seul
-	# upstream, pas de racine statique locale — les rendus vivent hors du tree servi.
-	reverse_proxy localhost:8100 {
-		# Un rendu peut occuper la file : la requête de création répond tout de suite
-		# (le travail part en fond), mais les listes attendent le disque.
-		transport http {
-			read_timeout 120s
+	route {
+		import cloudflare_seulement
+		@charte path /brand /brand/*
+		handle @charte {
+			reverse_proxy localhost:8100
+		}
+		handle {
+			redir https://admin.otomata.tech/studio{uri} 302
 		}
 	}
 }

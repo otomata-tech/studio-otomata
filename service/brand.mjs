@@ -3,8 +3,8 @@
 // Tout ce qui est ici est fait pour être donné à un tiers — un imprimeur, un presta, un
 // partenaire — sans lui ouvrir le générateur.
 //
-// D'où le préfixe unique `/brand` : une seule politique Cloudflare Access à poser en
-// bypass, et le reste du studio (le générateur, les rendus, la galerie) reste fermé.
+// D'où le préfixe unique `/brand` : le seul que le service laisse passer sans connexion
+// (cf. acces.mjs), et le reste du studio (le générateur, les rendus, la galerie) reste fermé.
 // ⚠️ Ce module ne doit rien exposer d'autre que la charte : tout ce qu'il rend est public.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

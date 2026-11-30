@@ -84,7 +84,7 @@ Une évolution du dessin ou des jetons se décide sur le design system, puis se 
 
 ### Publiée en ligne
 - **`studio.otomata.tech/brand/cowork`** — la charte **publique** : logos (SVG et PNG transparents), palette lue dans `cowork/tokens.json`, typo, les quatre tons d'affiche avec un exemple chacun.
-- **`studio.otomata.tech/kit/cowork`** — le kit (derrière Access) : un visuel par emplacement LinkedIn, dans le langage des affiches.
+- **`admin.otomata.tech/studio/kit/cowork`** — le kit (derrière la connexion de l'admin) : un visuel par emplacement LinkedIn, dans le langage des affiches.
 - **Le gabarit « Affiche du Cowork de l'IA »** du générateur (`affiche-cowork`) — une affiche à soi : un événement, une offre.
 
 Le ton (guide du design system) : prix toujours avec « HT » et son unité, lieu « Marseille 6e » et

@@ -48,8 +48,9 @@ Trois chemins, trois publics :
   personne connectée a droit au studio, et l'ERP le prouve par une assertion signée (ci-dessous) ;
 - **les agents** appellent `http://172.16.16.3:8100` sur le réseau privé, sans jeton (cf. § « S'en servir
   depuis oto ») ;
-- **la charte `/brand`** est publique, servie en direct par `studio.otomata.tech/brand` (tout le reste de
-  studio.otomata.tech redirige vers `admin.otomata.tech/studio{uri}`).
+- **la charte `/brand`** est publique, servie en direct par `otomata.tech/brand` depuis le 30/11/2026 ;
+  `studio.otomata.tech/brand` y redirige à vie (signatures mail), le reste de studio.otomata.tech vers
+  `admin.otomata.tech/studio{uri}`.
 
 Le service vérifie lui-même (`service/acces.mjs`, appliqué **avant tout routage**) : Caddy ne protège que
 ce qui passe par Caddy — le 13/10/2026, l'API privée répondait 200 en appelant l'origine en direct (IP de
@@ -90,7 +91,7 @@ backend d'oto change de box, ses appels sont refusés et le journal montre la no
   `/studio`** (liste blanche `PREFIXES`) ; sinon 400, la raison au journal. Sans en-tête, rien ne change.
   Les agents (réseau privé) ne le posent pas : leurs liens suivent `STUDIO_PUBLIC_URL`.
 
-Les blocs Caddy (le `/studio` du vhost admin.otomata.tech, et studio.otomata.tech) : copie de référence
+Les blocs Caddy (le `/studio` du vhost admin.otomata.tech, `/brand` d'otomata.tech, et studio.otomata.tech) : copie de référence
 dans `deploy/caddy-studio.snippet` ; `/data/infra/Caddyfile` fait foi.
 
 Tests : `node --test 'service/*.test.mjs'` (paire Ed25519 fabriquée par le test, la prod n'est pas
@@ -103,7 +104,7 @@ Sous admin.otomata.tech/studio, le studio partage l'**origine** de l'admin de l'
 s'exécuterait dans un contenu servi par le studio (un SVG ou un HTML déposé, l'aperçu d'un gabarit bâti
 avec des données saisies, la page d'un rendu restée sur le disque) tournerait chez l'admin, avec la
 session de la personne connectée, et pourrait appeler l'API de l'ERP. La parade, dans `entetes.mjs`,
-vaut pour toutes les adresses (studio.otomata.tech et sa charte publique, /studio, le réseau privé) :
+vaut pour toutes les adresses (la charte publique sur otomata.tech/brand, /studio, le réseau privé) :
 toute réponse part avec `X-Content-Type-Options: nosniff` et `Content-Security-Policy: sandbox`
 **sans `allow-same-origin`** (origine opaque, aucun script) ; seules les pages de l'IHM (`web/*.html`)
 reçoivent leur propre CSP (`default-src 'self'`, scripts admis par leur empreinte sha256, pas
@@ -124,8 +125,8 @@ partenaire — elle remplace l'envoi d'un PDF de charte par pièce jointe.
 - `GET /brand/merch/<pièce>.png` — un fichier d'impression, **servi tel quel** depuis `brand/merch/print/`.
 - `GET /brand/photo/<slug>.jpg` — un portrait publié de l'équipe (liste fermée ; `photos/sources/` reste privé).
 
-**Un seul préfixe, et c'est le point** : `studio.otomata.tech` sert `/brand` et `/brand/*` en
-direct, au public, et redirige tout le reste vers `admin.otomata.tech/studio` ; le service, de son
+**Un seul préfixe, et c'est le point** : `otomata.tech` sert `/brand` et `/brand/*` du studio en
+direct, au public, et rien d'autre du studio ; le service, de son
 côté, ne laisse passer sans assertion que ce préfixe (§ « Accès »). Le générateur, les rendus, la
 galerie et l'API restent fermés. Ouvrir autre chose que ce préfixe ouvrirait le pilote de rendu.
 
@@ -187,8 +188,8 @@ défilent en boucle : chacune tient seule et répète l'adresse, personne n'atte
 
 ### Deux marques : Otomata et le Cowork de l'IA
 
-Depuis le 13/10/2026 le studio sert une seconde marque, **le Cowork de l'IA** (un lieu Otomata à
-Marseille 6e, ouverture au printemps 2027, cowork.otomata.tech). Une **marque** porte ses logos, sa
+Depuis le 13/10/2026 le studio sert une seconde marque, **le Cowork de l'IA** (un lieu Otomata au
+centre de Marseille, ouverture en mars 2027, cowork.otomata.tech). Une **marque** porte ses logos, sa
 charte (palette, typo, ce qui lui est propre) et son kit ; les moteurs et les pages sont communs :
 
 | pièce | rôle |

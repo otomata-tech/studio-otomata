@@ -100,7 +100,7 @@ Le service ne connaît pas les comptes : il vérifie l'assertion que l'ERP signe
 requête d'un humain sous `admin.otomata.tech/studio`, avec la clé publique `STUDIO_CLE_ERP`
 (cf. `../README.md` § « Accès »). Qui a droit au studio se règle dans l'ERP. Les agents passent
 par le **réseau privé** (`http://172.16.16.3:8100`), pas par un vhost — cf. `service/README.md` ;
-la charte `/brand` est publique, servie par `studio.otomata.tech/brand`. Ne pas ouvrir l'API en
+la charte `/brand` est publique, servie par `otomata.tech/brand`. Ne pas ouvrir l'API en
 anonyme pour « faire marcher » un chemin qui n'a pas lieu d'être.
 
 *(Jusqu'au 30/11/2026, Cloudflare Access ; depuis, la connexion de l'ERP.)*
@@ -116,8 +116,11 @@ L'ancien nom, son record DNS et ses deux apps Access restent en place : les sign
 envoyées y chargent `/brand/logo/mark-256.png`. Les agents, sur le réseau privé, ne sont pas concernés.
 
 **Servi sous `admin.otomata.tech/studio` depuis le 2026-11-30**, derrière la connexion de l'ERP
-(`STUDIO_CLE_ERP` posée dans `/opt/oto-studio/.env`). `studio.otomata.tech` ne sert plus que `/brand`
-en direct et redirige le reste ; ses apps Cloudflare Access sont supprimées.
+(`STUDIO_CLE_ERP` posée dans `/opt/oto-studio/.env`). `studio.otomata.tech` ne fait plus que rediriger ;
+ses apps Cloudflare Access sont supprimées.
+
+**Charte publique sur `otomata.tech/brand` depuis le 2026-11-30** (décision d'Alexis) :
+`studio.otomata.tech/brand` y redirige en 301, à garder à vie comme studio.oto.zone (signatures mail).
 
 Mesures réelles sur la box (à jour du passage des images intermédiaires en JPEG) :
 

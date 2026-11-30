@@ -39,17 +39,16 @@
 	}
 
 # --- studio.otomata.tech — la charte publique, et une redirection pour le reste ------------
-#     Ex-studio.oto.zone, déplacé le 13/10/2026. Seuls /brand et /brand/* sont servis ici, en
-#     direct et au public (charte de marque, logos des signatures mail) ; tout le reste part
-#     vers admin.otomata.tech/studio.
+#     Ex-studio.oto.zone, déplacé le 13/10/2026. Ne sert plus rien : /brand part vers otomata.tech/brand
+#     (301, à vie), tout le reste vers admin.otomata.tech/studio.
 studio.otomata.tech {
 	tls /etc/caddy/origin-certs/otomata-tech.pem /etc/caddy/origin-certs/otomata-tech.key
 	route {
 		import cloudflare_seulement
+		# La charte vit sur otomata.tech/brand depuis le 30/11/2026. Redirection À VIE : les signatures
+		# mail envoyées depuis le 13/10/2026 chargent https://studio.otomata.tech/brand/logo/mark-256.png.
 		@charte path /brand /brand/*
-		handle @charte {
-			reverse_proxy localhost:8100
-		}
+		redir @charte https://otomata.tech{uri} permanent
 		handle {
 			redir https://admin.otomata.tech/studio{uri} 302
 		}
@@ -66,3 +65,11 @@ studio.oto.zone {
 	tls /etc/caddy/origin-certs/oto-zone.pem /etc/caddy/origin-certs/oto-zone.key
 	redir https://studio.otomata.tech{uri} permanent
 }
+
+# --- otomata.tech — la charte publique du studio, dans le bloc du site -------------------
+#     Depuis le 30/11/2026 (décision d'Alexis). À poser AVANT le handle du site statique :
+#
+#	@charte path /brand /brand/*
+#	handle @charte {
+#		reverse_proxy localhost:8100
+#	}

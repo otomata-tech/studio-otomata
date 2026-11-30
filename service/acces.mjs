@@ -30,7 +30,7 @@ export function exigence(pair, chemin) {
   // La sonde du déploiement (update.sh appelle 127.0.0.1:8100/healthz) : ne dit rien.
   if (chemin === '/healthz') return 'libre';
   const ip = normalise(pair);
-  // Loopback = Caddy. /brand est la charte publique, servie en direct par studio.otomata.tech :
+  // Loopback = Caddy. /brand est la charte publique, servie en direct par otomata.tech/brand :
   // aucune assertion n'arrive. Tout le reste passe par admin.otomata.tech/studio et l'ERP.
   if (estLoopback(ip)) return chemin === '/brand' || chemin.startsWith('/brand/') ? 'libre' : 'assertion';
   // Les agents (connecteur oto org:2:http:studio), à leur adresse exacte. Toute autre adresse,

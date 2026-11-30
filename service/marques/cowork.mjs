@@ -179,7 +179,7 @@ export const marque = {
     extras: () => ({
       tons: tons(),
       polices: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=JetBrains+Mono:wght@700&display=swap',
-      generateur: { url: '/#affiche-cowork', libelle: 'Faire une affiche dans le générateur',
+      generateur: { url: 'https://admin.otomata.tech/studio/#affiche-cowork', libelle: 'Faire une affiche dans le générateur',
         note: 'réservé à l’équipe Otomata (connexion demandée)' },
     }),
     notes: [

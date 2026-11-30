@@ -12,8 +12,8 @@
 //   - PAGE (les pages de web/) : notre IHM. Ses scripts en ligne sont admis par leur empreinte,
 //     calculée sur la page telle qu'elle part (préfixe compris) ; rien d'autre ne s'exécute.
 //
-// Ces en-têtes ne dépendent pas du préfixe : ils valent sur studio.otomata.tech (dont /brand,
-// public) comme sous admin.otomata.tech/studio, et pour les agents du réseau privé.
+// Ces en-têtes ne dépendent pas du préfixe : ils valent sur otomata.tech/brand (la charte,
+// publique) comme sous admin.otomata.tech/studio, et pour les agents du réseau privé.
 import { createHash } from 'node:crypto';
 
 export const NOSNIFF = ['X-Content-Type-Options', 'nosniff'];

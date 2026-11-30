@@ -55,7 +55,7 @@ déclaré à la fois comme `rel="icon"` et comme `logo` du JSON-LD.
 
 ## Le Cowork de l'IA — la marque du lieu
 
-**Le Cowork de l'IA** est un lieu Otomata à Marseille 6e (ouverture au printemps 2027,
+**Le Cowork de l'IA** est un lieu Otomata au centre de Marseille (ouverture en mars 2027,
 cowork.otomata.tech). Il a sa propre identité, née de la charte Otomata le 13/10/2026 : les mêmes
 jetons (crème, encre brune, quatre confettis, trois polices), une autre voix — des **affiches façon
 risographie** (aplat, tartan tramé, formes doublées d'une copie décalée, grand titre Bricolage
@@ -83,17 +83,17 @@ Une évolution du dessin ou des jetons se décide sur le design system, puis se 
 - `cowork-logo-sur-sombre.svg` — le même, le nom en crème
 
 ### Publiée en ligne
-- **`studio.otomata.tech/brand/cowork`** — la charte **publique** : logos (SVG et PNG transparents), palette lue dans `cowork/tokens.json`, typo, les quatre tons d'affiche avec un exemple chacun.
+- **`otomata.tech/brand/cowork`** — la charte **publique** : logos (SVG et PNG transparents), palette lue dans `cowork/tokens.json`, typo, les quatre tons d'affiche avec un exemple chacun.
 - **`admin.otomata.tech/studio/kit/cowork`** — le kit (derrière la connexion de l'admin) : un visuel par emplacement LinkedIn, dans le langage des affiches.
 - **Le gabarit « Affiche du Cowork de l'IA »** du générateur (`affiche-cowork`) — une affiche à soi : un événement, une offre.
 
-Le ton (guide du design system) : prix toujours avec « HT » et son unité, lieu « Marseille 6e » et
-jamais d'adresse avant la signature du bail, jamais d'emoji, jamais de chiffre ni de témoignage inventé.
+Le ton (guide du design system) : prix toujours avec « HT » et son unité, lieu « centre de Marseille », date
+« ouverture mars 2027 », jamais d'adresse avant la signature du bail, jamais d'emoji, jamais de chiffre ni de témoignage inventé.
 
 ## Publiée en ligne
 
-La charte est servie par le studio sur **`studio.otomata.tech/brand`** (ex-studio.oto.zone, qui
-redirige) — mark et déclinaisons,
+La charte est servie par le studio sur **`otomata.tech/brand`** depuis le 30/11/2026 (ex-studio.otomata.tech/brand
+et ex-studio.oto.zone, qui redirigent à vie) — mark et déclinaisons,
 palette lue dans `theme/theme.css`, typographie, fichiers d'impression du merch, tout
 téléchargeable. C'est cette page qu'on donne à un tiers, plutôt qu'un PDF en pièce jointe.
 Le code : `studio-otomata/service/brand.mjs` + `service/web/brand.html`.
@@ -104,7 +104,7 @@ Le code : `studio-otomata/service/brand.mjs` + `service/web/brand.html`.
 - `charte-graphique.pdf` / `.html` — **charte graphique Otomata**, le document à envoyer à un tiers (presta, imprimeur, client). Aligné sur la palette `@otomata/ui`.
 - `palette.svg` — planche de la palette
 
-**2026-10-05 — le Drive `identite/` ne porte plus de copie de la charte ni des logos.** La copie a dérivé : sa recette ne recopiait pas les logos, l'ancien glyphe y est resté après le 03/09 et a été publié sur la fiche France Num. Un tiers reçoit `studio.otomata.tech/brand`, un agent lit ce dossier. `identite/README.md` n'est plus qu'un pointeur vers ici (il garde les photos d'équipe et le merch t-shirt).
+**2026-10-05 — le Drive `identite/` ne porte plus de copie de la charte ni des logos.** La copie a dérivé : sa recette ne recopiait pas les logos, l'ancien glyphe y est resté après le 03/09 et a été publié sur la fiche France Num. Un tiers reçoit `otomata.tech/brand`, un agent lit ce dossier. `identite/README.md` n'est plus qu'un pointeur vers ici (il garde les photos d'équipe et le merch t-shirt).
 
 ### `slider/` — charte de slides Otomata
 Charte maison pour le moteur [`otomata-tech/slider`](https://github.com/otomata-tech/slider) : `tokens.json` (palette reprise de `theme/theme.css`) + logos (**le mark Otomata et l'open O d'oto** ; le glyphe violet en est parti le 2026-09-03). Le moteur ignore `chartes/*` sauf son placeholder `blank`, donc la charte vit ici et s'y monte par lien symbolique — voir `slider/README.md`. Avant, aucune charte Otomata n'existait : tout deck sortant sous notre nom était re-charté à la main.

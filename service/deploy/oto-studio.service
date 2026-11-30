@@ -14,7 +14,7 @@ RestartSec=5
 # Deux chemins d'accès, deux publics :
 #   · les HUMAINS passent par Caddy (443) sur admin.otomata.tech/studio, derrière la
 #     connexion de l'ERP, qui pose une assertion signée que le service vérifie avec
-#     STUDIO_CLE_ERP (la charte /brand, publique, passe par studio.otomata.tech/brand) ;
+#     STUDIO_CLE_ERP (la charte /brand, publique, passe par otomata.tech/brand) ;
 #   · les AGENTS passent par le Private Network (172.16.16.0/22), sans Cloudflare et sans
 #     secret : c'est le montage du pont Movinmotion.
 # D'où l'écoute sur 0.0.0.0 : ce qui ferme la porte côté Internet est le groupe de

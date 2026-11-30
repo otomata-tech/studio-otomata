@@ -1,5 +1,5 @@
-// La marque « Cowork de l'IA » : un lieu Otomata au centre de Marseille. Pas de date d'ouverture publique tant
-// qu'Alexis ne l'a pas tranchée (30/11/2026, plan d'ouverture : la bannière disait « ouverture printemps 2027 »).
+// La marque « Cowork de l'IA » : un lieu Otomata au centre de Marseille, ouverture en mars 2027 (date publique
+// tranchée par Alexis le 30/11/2026 ; plus de « 6e » ni de « printemps »).
 //
 // Ce qui fait autorité, et d'où ça vient :
 // - le dessin des affiches et les jetons : le design system « Cowork de l'IA » publié sur Claude
@@ -117,7 +117,7 @@ function tons() {
 
 // Les visuels du kit sont des affiches, rendues par le gabarit `affiche-cowork` (mêmes contrôles que le
 // formulaire). Leur format vient de la table des emplacements du dessin (SERVIS), l'avatar mis à part.
-const LIEU = 'centre de Marseille';
+const LIEU = 'centre de Marseille · ouverture mars 2027';
 const SITE = 'cowork.otomata.tech';
 const AFFICHE_KIT = { motif: 'marseille', ton: 'soleil', titre: 'Le Cowork\nde l’IA',
   kicker: 'coworking · formation\ncas du vendredi', pied: `${LIEU}\n${SITE}` };
@@ -166,7 +166,7 @@ export const marque = {
   charte: {
     titre: 'Cowork de l’IA · charte de marque',
     intro: 'Le logo, la palette, la typographie et les quatre tons d’affiche du Cowork de l’IA, un lieu Otomata '
-      + 'au centre de Marseille. Cette page est publique : elle se donne telle quelle à un '
+      + 'au centre de Marseille, ouverture en mars 2027. Cette page est publique : elle se donne telle quelle à un '
       + 'imprimeur, un presta ou un partenaire. Tout y est téléchargeable.',
     sousTitreLogos: 'SVG, et PNG transparents',
     sousTitrePalette: 'jetons du design system « Cowork de l’IA »',
@@ -192,7 +192,7 @@ export const marque = {
       '<b>L’affiche se règle, elle ne se redessine pas</b> : un motif, un ton, un titre court, un pied. Pas de cinquième '
         + 'ton, pas de dégradé, pas de photo dans l’affiche, pas plus de trois lignes de titre.',
       '<b>Le ton</b> : un prix s’écrit toujours avec « HT » et son unité (« 200 € HT / mois »). Le lieu se dit '
-        + '« centre de Marseille », jamais une adresse ni une date d’ouverture tant qu’elle n’est pas annoncée. Jamais d’emoji, jamais de chiffre ni de témoignage inventé.',
+        + '« centre de Marseille », jamais une adresse ; la date publique s’écrit « ouverture mars 2027 ». Jamais d’emoji, jamais de chiffre ni de témoignage inventé.',
       '<b>Les titres d’affiche viennent de Google Fonts</b> (Bricolage Grotesque, JetBrains Mono) : un SVG d’affiche '
         + 'ouvert sur une machine qui n’a pas ces polices sort en fonte de substitution. Pour l’imprimé, préférer le PNG.',
     ],

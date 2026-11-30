@@ -437,7 +437,7 @@ const afficheCowork = {
   label: 'Affiche du Cowork de l’IA',
   description: 'L’affiche risographie du Cowork de l’IA : aplat, tartan tramé, motif doublé d’une copie décalée, '
     + 'grand titre crème à ombre d’encre, pied en capitales mono. On la règle (motif, ton, textes, format), on ne '
-    + 'la redessine pas. Prix toujours « HT », lieu « Marseille 6e » et jamais d’adresse, pas d’emoji, aucun chiffre '
+    + 'la redessine pas. Prix toujours « HT », lieu « centre de Marseille », date « ouverture mars 2027 », jamais d’adresse, pas d’emoji, aucun chiffre '
     + 'inventé. Statique, un format par rendu.',
   size: { width: cowork.TAILLES.carre.width, height: cowork.TAILLES.carre.height },
   sizes: cowork.TAILLES,

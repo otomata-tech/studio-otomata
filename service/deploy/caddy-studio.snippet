@@ -73,3 +73,14 @@ studio.oto.zone {
 #	handle @charte {
 #		reverse_proxy localhost:8100
 #	}
+
+# --- cowork.otomata.tech — la charte du Cowork, dans le bloc du site -----------------------
+#     Depuis le 30/11/2026 (décision d'Alexis) : sa SEULE adresse. Même bloc qu'otomata.tech, AVANT
+#     le handle du site statique (sans lui, le try_files de la SPA répond index.html). Le service
+#     reconnaît la marque au Host, que reverse_proxy garde : /brand est ici la charte du Cowork, et
+#     otomata.tech/brand/cowork redirige vers cowork.otomata.tech/brand (service/marques.mjs, aiguille).
+#
+#	@charte path /brand /brand/*
+#	handle @charte {
+#		reverse_proxy localhost:8100
+#	}

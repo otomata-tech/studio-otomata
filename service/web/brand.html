@@ -109,7 +109,8 @@ const $ = s => document.querySelector(s);
 // studio, écrit ici ou rendu par l'API, passe par lui.
 const P = document.querySelector('meta[name="studio-prefixe"]').content;
 const u = s => s.startsWith('/') && !s.startsWith('//') ? P + s : s;
-// Une page pour toutes les marques : /brand est Otomata, /brand/<marque> une autre.
+// Une page pour toutes les marques : /brand est Otomata, /brand/<marque> une autre, et /brand sur
+// le domaine propre d'une marque (cowork.otomata.tech/brand) est la sienne : le service aiguille.
 const suffixe = location.pathname.slice(P.length).replace(/^\/brand/, '').replace(/\/$/, '');
 try {
   const r = await fetch(`${P}/brand${suffixe}/api`);

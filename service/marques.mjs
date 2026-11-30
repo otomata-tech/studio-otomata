@@ -31,7 +31,31 @@ export function get(id) {
 /** Le suffixe d'adresse d'une marque : '' pour la marque par défaut, '/cowork' pour les autres. */
 export const chemin = m => (m.id === DEFAUT ? '' : `/${m.id}`);
 
+/** L'adresse de la charte d'une marque. Une marque qui a son propre `domaine` y a sa charte, à
+ *  la racine /brand, et nulle part ailleurs (le Cowork : cowork.otomata.tech/brand, décision
+ *  d'Alexis du 30/11/2026) ; les autres l'ont sous le /brand du studio. */
+export const adresseCharte = m => (m.domaine ? `https://${m.domaine}/brand` : `/brand${chemin(m)}`);
+
+/** Le chemin de base des URL de la charte (logos, JSON), tel que la page les demande. */
+export const baseCharte = m => (m.domaine ? '/brand' : `/brand${chemin(m)}`);
+
+/** Où va une requête, selon le domaine qui l'a reçue (Host, posé par Caddy).
+ *  - Sur le domaine propre d'une marque, /brand… est sa charte : on route /brand/<marque>….
+ *  - Ailleurs, la charte d'une marque à domaine propre n'est pas servie : redirection vers
+ *    l'adresse unique.
+ *  Renvoie { chemin } (à router) ou { redirection } (URL absolue). */
+export function aiguille(hote, p) {
+  const propre = [...MARQUES.values()].find(m => m.domaine && m.domaine === hote);
+  if (propre) return { chemin: p.replace(/^\/brand(?=\/|$)/, `/brand${chemin(propre)}`) };
+  for (const m of MARQUES.values()) {
+    if (!m.domaine) continue;
+    const base = `/brand${chemin(m)}`;
+    if (p === base || p.startsWith(`${base}/`)) return { redirection: `https://${m.domaine}/brand${p.slice(base.length)}` };
+  }
+  return { chemin: p };
+}
+
 /** Ce que l'IHM affiche pour passer d'une marque à l'autre. */
 export const liste = () => [...MARQUES.values()].map(m => ({
-  id: m.id, nom: m.nom, kit: `/kit${chemin(m)}`, charte: `/brand${chemin(m)}`,
+  id: m.id, nom: m.nom, kit: `/kit${chemin(m)}`, charte: adresseCharte(m),
 }));

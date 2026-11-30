@@ -122,6 +122,10 @@ ses apps Cloudflare Access sont supprimées.
 **Charte publique sur `otomata.tech/brand` depuis le 2026-11-30** (décision d'Alexis) :
 `studio.otomata.tech/brand` y redirige en 301, à garder à vie comme studio.oto.zone (signatures mail).
 
+**Charte du Cowork sur `cowork.otomata.tech/brand`, sa seule adresse** (décision d'Alexis du 30/11/2026) : le vhost
+cowork.otomata.tech envoie `/brand*` au studio (bloc dans `caddy-studio.snippet`), qui la reconnaît au Host ;
+`otomata.tech/brand/cowork` redirige en 301 depuis le service lui-même.
+
 Mesures réelles sur la box (à jour du passage des images intermédiaires en JPEG) :
 
 | rendu | durée | cgroup |

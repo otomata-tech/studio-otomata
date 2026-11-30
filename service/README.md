@@ -48,7 +48,8 @@ Trois chemins, trois publics :
   personne connectée a droit au studio, et l'ERP le prouve par une assertion signée (ci-dessous) ;
 - **les agents** appellent `http://172.16.16.3:8100` sur le réseau privé, sans jeton (cf. § « S'en servir
   depuis oto ») ;
-- **la charte `/brand`** est publique, servie en direct par `otomata.tech/brand` depuis le 30/11/2026 ;
+- **la charte `/brand`** est publique, servie en direct par `otomata.tech/brand` depuis le 30/11/2026 (celle du
+  Cowork par `cowork.otomata.tech/brand`, cf. § Marques) ;
   `studio.otomata.tech/brand` y redirige à vie (signatures mail), le reste de studio.otomata.tech vers
   `admin.otomata.tech/studio{uri}`.
 
@@ -205,14 +206,20 @@ charte (palette, typo, ce qui lui est propre) et son kit ; les moteurs et les pa
 
 | | Otomata | Cowork de l'IA |
 |---|---|---|
-| charte (PUBLIQUE) | `/brand`, `/brand/api`, `/brand/logo/…` | `/brand/cowork`, `/brand/cowork/api`, `/brand/cowork/logo/<variante>.svg` et `-<taille>.png` |
+| charte (PUBLIQUE) | `/brand`, `/brand/api`, `/brand/logo/…` | sur **cowork.otomata.tech** seulement : `/brand`, `/brand/api`, `/brand/logo/<variante>.svg` et `-<taille>.png` |
 | kit | `/kit`, `/api/kit`, `/kit/<format>.png`, `/kit/logo/…`, `/kit/diapo/…` | `/kit/cowork`, `/api/kit/cowork`, `/kit/cowork/<format>.png` (et `-apercu.png`), `/kit/cowork/logo/…` |
 
 `GET /api/marques` donne la liste à l'IHM, qui a un sélecteur de marque au-dessus du gabarit : il
 filtre les gabarits (chaque gabarit porte un champ `marque`) et fait suivre les liens du kit et de la
 charte. Le lien `/#cowork` ouvre le générateur sur la marque.
 
-⚠️ **`/brand/cowork` est public**, comme tout `/brand` : c'est voulu. Ce qui y est servi : la page, son JSON, les logos. Les quatre affiches d'exemple des tons sont
+**Une marque à domaine propre** (champ `domaine` de la marque, aujourd'hui le Cowork) a sa charte à la racine
+`/brand` de ce domaine, et nulle part ailleurs : Caddy y envoie `/brand*` au studio avec son Host, le service
+route vers la charte de la marque (`marques.aiguille`), et `/brand/cowork` reçu sous tout autre domaine
+(otomata.tech, admin.otomata.tech) redirige en 301 vers `https://cowork.otomata.tech/brand…`, chemin et requête
+gardés. Décision d'Alexis du 30/11/2026 : une seule adresse, sur le site du lieu.
+
+⚠️ **La charte du Cowork est publique**, comme tout `/brand` : c'est voulu. Ce qui y est servi : la page, son JSON, les logos. Les quatre affiches d'exemple des tons sont
 des **SVG produits dans Node et posés dans le JSON** — aucune route publique ne déclenche un rendu
 Chrome, hors les PNG de logo sur liste fermée de tailles (même règle qu'Otomata).
 

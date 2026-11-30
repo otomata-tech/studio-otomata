@@ -161,6 +161,8 @@ export const marque = {
   id: 'cowork',
   nom: 'Cowork de l’IA',
   fichiers: 'cowork',
+  // La charte n'a qu'une adresse, sur le site du lieu : cowork.otomata.tech/brand (cf. marques.mjs).
+  domaine: 'cowork.otomata.tech',
   logos: { dossier: LOGOS_DIR, table: LOGOS },
 
   charte: {

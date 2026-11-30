@@ -354,9 +354,16 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(301, { Location: p + url.pathname.replace(/\/+$/, '') + url.search });
       return res.end();
     }
+    // Le domaine décide de la charte : cowork.otomata.tech/brand est celle du Cowork, qui n'est
+    // servie nulle part ailleurs (cf. marques.aiguille).
+    const voie = marques.aiguille(req.headers.host, url.pathname);
+    if (voie.redirection) {
+      res.writeHead(301, { Location: voie.redirection + url.search });
+      return res.end();
+    }
     for (const [method, re, handler, opts] of routes) {
       if (req.method !== method) continue;
-      const m = url.pathname.match(re);
+      const m = voie.chemin.match(re);
       if (!m) continue;
 
       let body = null;

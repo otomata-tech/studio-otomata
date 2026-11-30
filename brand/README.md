@@ -83,7 +83,7 @@ Une évolution du dessin ou des jetons se décide sur le design system, puis se 
 - `cowork-logo-sur-sombre.svg` — le même, le nom en crème
 
 ### Publiée en ligne
-- **`otomata.tech/brand/cowork`** — la charte **publique** : logos (SVG et PNG transparents), palette lue dans `cowork/tokens.json`, typo, les quatre tons d'affiche avec un exemple chacun.
+- **`cowork.otomata.tech/brand`** — la charte **publique**, sa seule adresse (décision d'Alexis du 30/11/2026 ; `otomata.tech/brand/cowork` y redirige) : logos (SVG et PNG transparents), palette lue dans `cowork/tokens.json`, typo, les quatre tons d'affiche avec un exemple chacun.
 - **`admin.otomata.tech/studio/kit/cowork`** — le kit (derrière la connexion de l'admin) : un visuel par emplacement LinkedIn, dans le langage des affiches.
 - **Le gabarit « Affiche du Cowork de l'IA »** du générateur (`affiche-cowork`) — une affiche à soi : un événement, une offre.
 

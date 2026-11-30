@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { logoSvg, logoPng } from './kit.mjs';
-import { chemin, liste as marques } from './marques.mjs';
+import { baseCharte, liste as marques } from './marques.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -24,11 +24,12 @@ const empreinte = m => {
 
 export function etat(m) {
   const v = empreinte(m);
-  const base = `/brand${chemin(m)}`;
+  const base = baseCharte(m);
   const c = m.charte;
   return {
     marque: { id: m.id, nom: m.nom, fichiers: m.fichiers },
-    marques: marques().map(({ id, nom, charte }) => ({ id, nom, charte })),
+    // Une marque à domaine propre a une charte seule, sans passage vers les autres marques.
+    marques: m.domaine ? [] : marques().map(({ id, nom, charte }) => ({ id, nom, charte })),
     version: v,
     titre: c.titre,
     intro: c.intro,

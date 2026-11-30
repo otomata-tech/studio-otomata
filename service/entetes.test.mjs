@@ -6,6 +6,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
+import http from 'node:http';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -121,6 +122,16 @@ after(() => {
 const appel = (chemin, opts = {}) => fetch(base + chemin,
   { ...opts, headers: { 'X-Studio-Assertion': assertion(), ...opts.headers } });
 
+/** Une requête reçue sous un autre domaine : fetch ne laisse pas poser Host, http.get si. */
+const surHote = (chemin, hote) => new Promise((ok, ko) => {
+  http.get(base + chemin, { headers: { Host: hote } }, res => {
+    const morceaux = [];
+    res.on('data', c => morceaux.push(c));
+    res.on('end', () => ok(new Response(res.statusCode === 301 ? null : Buffer.concat(morceaux), {
+      status: res.statusCode, headers: Object.entries(res.headers).map(([k, v]) => [k, String(v)]) })));
+  }).on('error', ko);
+});
+
 function contenu(r, quoi) {
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff', quoi);
   assert.equal(r.headers.get('content-security-policy'), CSP_CONTENU, quoi);
@@ -136,12 +147,31 @@ async function pageIhm(r, quoi) {
 }
 
 test('pages de l\'IHM : CSP de page, empreintes de l\'HTML servi, préfixe compris', async () => {
-  for (const chemin of ['/', '/r/2026-01-01-x-abcdef', '/kit', '/kit/cowork', '/brand', '/brand/cowork'])
+  for (const chemin of ['/', '/r/2026-01-01-x-abcdef', '/kit', '/kit/cowork', '/brand'])
     await pageIhm(await appel(chemin), chemin);
+  // La charte du Cowork, sur son domaine (Host posé par Caddy), publique comme tout /brand.
+  await pageIhm(await surHote('/brand', 'cowork.otomata.tech'), 'cowork.otomata.tech/brand');
   // Sous /studio, l'HTML change (préfixe) : les empreintes suivent.
   await pageIhm(await appel('/', { headers: { 'X-Forwarded-Prefix': '/studio' } }), '/ sous /studio');
   // /brand est public : sans assertion, même politique.
   await pageIhm(await fetch(base + '/brand'), '/brand sans connexion');
+});
+
+test('charte du Cowork : une seule adresse, cowork.otomata.tech/brand', async () => {
+  const r = await surHote('/brand/api', 'cowork.otomata.tech');
+  assert.equal(r.status, 200);
+  const b = await r.json();
+  assert.equal(b.marque.id, 'cowork');
+  assert.equal((await surHote(b.logos[0].svg.split('?')[0], 'cowork.otomata.tech')).status, 200, 'logo SVG');
+  // Ailleurs, l'ancienne adresse redirige, chemin et requête gardés.
+  for (const hote of ['otomata.tech', 'admin.otomata.tech']) {
+    const vieux = await surHote('/brand/cowork/logo/mark.svg?v=1', hote);
+    assert.equal(vieux.status, 301, hote);
+    assert.equal(vieux.headers.get('location'), 'https://cowork.otomata.tech/brand/logo/mark.svg?v=1', hote);
+  }
+  // La charte d'Otomata ne bouge pas.
+  const oto = await surHote('/brand/api', 'otomata.tech');
+  assert.equal((await oto.json()).marque.id, 'otomata');
 });
 
 test('API, erreurs, favicon : politique de contenu', async () => {

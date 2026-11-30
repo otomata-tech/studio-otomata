@@ -173,7 +173,9 @@ textarea{resize:vertical;min-height:56px}
 </div>
 
 <div class="stage">
-  <div class="frame"><iframe id="view" title="aperçu"></iframe></div>
+  <!-- sandbox SANS allow-same-origin : l'aperçu (données saisies) anime ses scripts hors de l'origine,
+       qui est celle de l'admin sous admin.otomata.tech/studio (README § « Même origine que l'admin »). -->
+  <div class="frame"><iframe id="view" title="aperçu" sandbox="allow-scripts"></iframe></div>
   <h2>Produits récemment</h2>
   <div class="gallery" id="gallery"></div>
 </div>

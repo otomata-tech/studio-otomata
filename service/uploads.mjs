@@ -21,12 +21,27 @@ const FORME = /^[0-9a-f]{16}\.(?:jpg|png|webp)$/;
 export const chemin = id => join(DIR, basename(id));
 export const existe = id => typeof id === 'string' && FORME.test(id) && existsSync(chemin(id));
 
+/** Le type d'un dépôt, lu dans ses premiers octets : c'est lui, et non le Content-Type annoncé, qui
+ *  fixe l'extension, donc le type sous lequel le serveur le rendra. Hors liste (SVG, HTML, PDF…) :
+ *  null. Le studio partage l'origine de l'admin (README § « Même origine que l'admin ») : un
+ *  « PNG » qui serait un HTML ou un SVG ne doit pas pouvoir y entrer. */
+export function typeReel(buf) {
+  if (!buf || buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return '.jpg';
+  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return '.png';
+  if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return '.webp';
+  return null;
+}
+
 export function depose(buf, contentType) {
-  const ext = TYPES[String(contentType || '').split(';')[0].trim()];
-  if (!ext) throw Object.assign(
-    new Error(`type d'image non servi : ${contentType || 'aucun'} (servis : ${Object.keys(TYPES).join(', ')})`),
-    { status: 415 });
+  const annonce = String(contentType || '').split(';')[0].trim();
+  const servis = Object.keys(TYPES).join(', ');
+  if (!TYPES[annonce]) throw Object.assign(
+    new Error(`type d'image non servi : ${contentType || 'aucun'} (servis : ${servis})`), { status: 415 });
   if (!buf?.length) throw Object.assign(new Error('image vide'), { status: 400 });
+  const ext = typeReel(buf);
+  if (!ext) throw Object.assign(
+    new Error(`le contenu n'est pas une image ${servis} (annoncé : ${annonce})`), { status: 415 });
   const id = createHash('sha1').update(buf).digest('hex').slice(0, 16) + ext;
   writeFileSync(chemin(id), buf);
   return { id, url: `/uploads/${id}`, bytes: buf.length };

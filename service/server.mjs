@@ -18,6 +18,7 @@ import * as uploads from './uploads.mjs';
 import * as photos from './photos.mjs';
 import { exigence, verifieHumain, assertionErp } from './acces.mjs';
 import { prefixe, page, PREFIXES } from './prefixe.mjs';
+import { parDefaut, cspPage, CSP_APERCU, ATTACHEMENT } from './entetes.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, '..');
@@ -110,7 +111,9 @@ const routes = [
   ['GET', /^\/previews\/([0-9a-f]+)$/, ([id], _b, res) => {
     const p = previews.get(id);
     if (!p) throw Object.assign(new Error('aperçu expiré'), { status: 404 });
-    res.writeHead(200, { 'Content-Type': MIME['.html'] });
+    // HTML construit avec des données saisies : il s'exécute, mais hors de l'origine (entetes.mjs).
+    res.writeHead(200, { 'Content-Type': MIME['.html'], 'Content-Security-Policy': CSP_APERCU,
+      'Cache-Control': 'no-store' });
     res.end(p.html);
   }],
 
@@ -136,8 +139,10 @@ const routes = [
   ['GET', /^\/uploads\/([0-9a-f]{16}\.(?:jpg|png|webp))$/, ([id], _b, res) => {
     if (!uploads.existe(id)) throw Object.assign(new Error('image inconnue'), { status: 404 });
     const buf = readFileSync(uploads.chemin(id));
+    // Le type vient de l'extension, que uploads.mjs a fixée d'après le contenu. L'IHM n'en a
+    // besoin que dans un <img> : ouvert par un lien, le dépôt se télécharge.
     res.writeHead(200, { 'Content-Type': MIME[extname(id)], 'Content-Length': buf.length,
-      'Cache-Control': 'public, max-age=86400' });
+      'Cache-Control': 'public, max-age=86400', [ATTACHEMENT[0]]: ATTACHEMENT[1] });
     res.end(buf);
   }],
 
@@ -205,12 +210,13 @@ const routes = [
     return { ok: true, id, deleted: true };
   }],
 
-  ['GET', /^\/files\/([\w-]+)\/([\w.-]+)$/, ([id, name], _b, res) => {
+  // Les seuls produits d'un rendu : image, vidéo. Ni le `page.html` que le moteur écrit le temps
+  // du rendu (données saisies, exécutable), ni `job.json` (l'API le sert déjà).
+  ['GET', /^\/files\/([\w-]+)\/([\w-]+\.(?:png|jpg|gif|mp4))$/, ([id, name], _b, res) => {
     const p = join(WORK, id, basename(name));
     if (!existsSync(p)) throw Object.assign(new Error('fichier absent'), { status: 404 });
     const buf = readFileSync(p);
-    res.writeHead(200, { 'Content-Type': MIME[extname(p)] || 'application/octet-stream',
-      'Content-Length': buf.length });
+    res.writeHead(200, { 'Content-Type': MIME[extname(p)], 'Content-Length': buf.length });
     res.end(buf);
   }],
 
@@ -262,11 +268,13 @@ function routesMarque(m) {
 }
 
 /** Un fichier de la charte ou du kit. Son URL porte l'empreinte des sources (`?v=`) : ce que
- *  ce chemin renvoie ne changera pas, on peut donc le laisser en cache côté navigateur. */
+ *  ce chemin renvoie ne changera pas, on peut donc le laisser en cache côté navigateur.
+ *  Un SVG est un document : il part en pièce jointe (les <img> de nos pages l'affichent quand même). */
 function servirFichier(res, chemin, type) {
   const buf = readFileSync(chemin);
   res.writeHead(200, { 'Content-Type': type, 'Content-Length': buf.length,
-    'Cache-Control': 'public, max-age=86400' });
+    'Cache-Control': 'public, max-age=86400',
+    ...(type === MIME['.svg'] ? { [ATTACHEMENT[0]]: ATTACHEMENT[1] } : {}) });
   res.end(buf);
 }
 
@@ -287,8 +295,12 @@ function serveWeb(name, res) {
   // l'ancienne page masque les nouveaux outils (vécu : l'atelier photo « introuvable »).
   // Une page HTML reçoit le préfixe de la requête (cf. prefixe.mjs) ; le reste part tel quel.
   const brut = readFileSync(p);
-  const corps = extname(p) === '.html' ? page(brut.toString('utf8'), prefixeDe(res.req)) : brut;
-  res.writeHead(200, { 'Content-Type': MIME[extname(p)] || 'text/plain', 'Cache-Control': 'no-cache' });
+  // Une page reçoit la CSP de l'IHM, calculée sur l'HTML qui part (empreintes de ses scripts) ;
+  // le reste (favicon) garde la politique par défaut (entetes.mjs).
+  const html = extname(p) === '.html';
+  const corps = html ? page(brut.toString('utf8'), prefixeDe(res.req)) : brut;
+  res.writeHead(200, { 'Content-Type': MIME[extname(p)] || 'text/plain', 'Cache-Control': 'no-cache',
+    ...(html ? { 'Content-Security-Policy': cspPage(corps) } : {}) });
   res.end(corps);
 }
 
@@ -311,6 +323,8 @@ async function autorise(req, chemin) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  // Avant tout : la politique la plus fermée, que seules l'IHM et les aperçus remplacent.
+  parDefaut(res);
   try {
     // Défense en profondeur : `new URL` résout `/brand/%2e%2e/api/renders` (ou `\..\`) en
     // `/api/renders` — un chemin public qui ouvrirait une route fermée si Cloudflare ne

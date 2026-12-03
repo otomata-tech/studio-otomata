@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Crédit d'Impôt Innovation 2026-2030 · Otomata">
+  <!-- Pictogramme Otomata qui accompagne la mention « Prestataire agréé Crédit d'Impôt
+       Innovation (2026-2030) ». Ce n'est PAS un label officiel (il n'en existe aucun) :
+       charte Otomata seule, ni Marianne, ni tricolore. Source à texte ; le livrable
+       cii-otomata.svg a son texte vectorisé (inkscape --export-text-to-path). -->
+  <rect x="1.5" y="1.5" width="197" height="197" fill="#fefcf5" stroke="#2c2112" stroke-width="3"/>
+  <rect x="1.5" y="1.5" width="197" height="20" fill="#f0b41e" stroke="#2c2112" stroke-width="3"/>
+  <text x="100" y="128" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="700" font-size="84" letter-spacing="-2" fill="#2c2112">CII</text>
+  <rect x="70" y="144" width="60" height="6" fill="#f0b41e"/>
+  <text x="100" y="178" text-anchor="middle" font-family="Hanken Grotesk" font-weight="700" font-size="24" fill="#4a3a23">2026-2030</text>
+</svg>

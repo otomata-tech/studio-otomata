@@ -143,7 +143,7 @@ def fleche(x1, x2, y, libelle, pointilles=False):
          f'<path d="M{x2} {y} l-16 -10 v20 Z" fill="{ENCRE}"/>')
     l1, l2 = libelle
     s += texte((x1 + x2) / 2, y - 40, l1, 20, 700, ENCRE, 'middle')
-    s += texte((x1 + x2) / 2 + 3, y - 16, l2, 17, 400, DOUCE, 'middle')
+    s += texte((x1 + x2) / 2, y - 16, l2, 16, 400, DOUCE, 'middle')
     return s
 
 

@@ -118,7 +118,7 @@ function tons() {
 // Les visuels du kit sont des affiches, rendues par le gabarit `affiche-cowork` (mêmes contrôles que le
 // formulaire). Leur format vient de la table des emplacements du dessin (SERVIS), l'avatar mis à part.
 const LIEU = 'centre de Marseille · ouverture mars 2027';
-const SITE = 'cowork.otomata.tech';
+const SITE = 'mata.work';
 const AFFICHE_KIT = { motif: 'marseille', ton: 'soleil', titre: 'Le Cowork\nde l’IA',
   kicker: 'coworking · formation\ncas du vendredi', pied: `${LIEU}\n${SITE}` };
 const BANDEAU_KIT = { motif: 'soleil', ton: 'mer', titre: 'Le Cowork de l’IA' };
@@ -161,8 +161,11 @@ export const marque = {
   id: 'cowork',
   nom: 'Cowork de l’IA',
   fichiers: 'cowork',
-  // La charte n'a qu'une adresse, sur le site du lieu : cowork.otomata.tech/brand (cf. marques.mjs).
-  domaine: 'cowork.otomata.tech',
+  // La charte n'a qu'une adresse, sur le site du lieu : mata.work/brand (cf. marques.mjs).
+  // Le site a quitté cowork.otomata.tech le 04/12/2026 (décision d'Alexis) : son /brand
+  // redirige ici, pour les liens déjà diffusés.
+  domaine: 'mata.work',
+  anciensDomaines: ['cowork.otomata.tech'],
   logos: { dossier: LOGOS_DIR, table: LOGOS },
 
   charte: {

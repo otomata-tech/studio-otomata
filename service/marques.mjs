@@ -32,8 +32,8 @@ export function get(id) {
 export const chemin = m => (m.id === DEFAUT ? '' : `/${m.id}`);
 
 /** L'adresse de la charte d'une marque. Une marque qui a son propre `domaine` y a sa charte, à
- *  la racine /brand, et nulle part ailleurs (le Cowork : cowork.otomata.tech/brand, décision
- *  d'Alexis du 30/11/2026) ; les autres l'ont sous le /brand du studio. */
+ *  la racine /brand, et nulle part ailleurs (le Cowork : mata.work/brand, décisions
+ *  d'Alexis du 30/11 et du 04/12/2026) ; les autres l'ont sous le /brand du studio. */
 export const adresseCharte = m => (m.domaine ? `https://${m.domaine}/brand` : `/brand${chemin(m)}`);
 
 /** Le chemin de base des URL de la charte (logos, JSON), tel que la page les demande. */
@@ -41,12 +41,16 @@ export const baseCharte = m => (m.domaine ? '/brand' : `/brand${chemin(m)}`);
 
 /** Où va une requête, selon le domaine qui l'a reçue (Host, posé par Caddy).
  *  - Sur le domaine propre d'une marque, /brand… est sa charte : on route /brand/<marque>….
+ *  - Sur un ancien domaine d'une marque, /brand… redirige vers le même chemin sur le domaine
+ *    actuel (les liens déjà diffusés restent bons).
  *  - Ailleurs, la charte d'une marque à domaine propre n'est pas servie : redirection vers
  *    l'adresse unique.
  *  Renvoie { chemin } (à router) ou { redirection } (URL absolue). */
 export function aiguille(hote, p) {
   const propre = [...MARQUES.values()].find(m => m.domaine && m.domaine === hote);
   if (propre) return { chemin: p.replace(/^\/brand(?=\/|$)/, `/brand${chemin(propre)}`) };
+  const quittee = [...MARQUES.values()].find(m => m.anciensDomaines?.includes(hote));
+  if (quittee && /^\/brand(\/|$)/.test(p)) return { redirection: `https://${quittee.domaine}${p}` };
   for (const m of MARQUES.values()) {
     if (!m.domaine) continue;
     const base = `/brand${chemin(m)}`;

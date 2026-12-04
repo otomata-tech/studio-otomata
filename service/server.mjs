@@ -354,7 +354,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(301, { Location: p + url.pathname.replace(/\/+$/, '') + url.search });
       return res.end();
     }
-    // Le domaine décide de la charte : cowork.otomata.tech/brand est celle du Cowork, qui n'est
+    // Le domaine décide de la charte : mata.work/brand est celle du Cowork, qui n'est
     // servie nulle part ailleurs (cf. marques.aiguille).
     const voie = marques.aiguille(req.headers.host, url.pathname);
     if (voie.redirection) {

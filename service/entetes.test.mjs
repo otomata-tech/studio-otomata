@@ -150,25 +150,29 @@ test('pages de l\'IHM : CSP de page, empreintes de l\'HTML servi, préfixe compr
   for (const chemin of ['/', '/r/2026-01-01-x-abcdef', '/kit', '/kit/cowork', '/brand'])
     await pageIhm(await appel(chemin), chemin);
   // La charte du Cowork, sur son domaine (Host posé par Caddy), publique comme tout /brand.
-  await pageIhm(await surHote('/brand', 'cowork.otomata.tech'), 'cowork.otomata.tech/brand');
+  await pageIhm(await surHote('/brand', 'mata.work'), 'mata.work/brand');
   // Sous /studio, l'HTML change (préfixe) : les empreintes suivent.
   await pageIhm(await appel('/', { headers: { 'X-Forwarded-Prefix': '/studio' } }), '/ sous /studio');
   // /brand est public : sans assertion, même politique.
   await pageIhm(await fetch(base + '/brand'), '/brand sans connexion');
 });
 
-test('charte du Cowork : une seule adresse, cowork.otomata.tech/brand', async () => {
-  const r = await surHote('/brand/api', 'cowork.otomata.tech');
+test('charte du Cowork : une seule adresse, mata.work/brand', async () => {
+  const r = await surHote('/brand/api', 'mata.work');
   assert.equal(r.status, 200);
   const b = await r.json();
   assert.equal(b.marque.id, 'cowork');
-  assert.equal((await surHote(b.logos[0].svg.split('?')[0], 'cowork.otomata.tech')).status, 200, 'logo SVG');
+  assert.equal((await surHote(b.logos[0].svg.split('?')[0], 'mata.work')).status, 200, 'logo SVG');
   // Ailleurs, l'ancienne adresse redirige, chemin et requête gardés.
   for (const hote of ['otomata.tech', 'admin.otomata.tech']) {
     const vieux = await surHote('/brand/cowork/logo/mark.svg?v=1', hote);
     assert.equal(vieux.status, 301, hote);
-    assert.equal(vieux.headers.get('location'), 'https://cowork.otomata.tech/brand/logo/mark.svg?v=1', hote);
+    assert.equal(vieux.headers.get('location'), 'https://mata.work/brand/logo/mark.svg?v=1', hote);
   }
+  // L'ancien domaine du site renvoie vers le nouveau, chemin et requête gardés.
+  const ancien = await surHote('/brand/api?x=1', 'cowork.otomata.tech');
+  assert.equal(ancien.status, 301);
+  assert.equal(ancien.headers.get('location'), 'https://mata.work/brand/api?x=1');
   // La charte d'Otomata ne bouge pas.
   const oto = await surHote('/brand/api', 'otomata.tech');
   assert.equal((await oto.json()).marque.id, 'otomata');

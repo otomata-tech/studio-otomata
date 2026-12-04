@@ -4,7 +4,7 @@
    LE DESIGN SYSTEM FAIT AUTORITÉ sur ce dessin : une évolution s’y décide, puis se recopie ici à l’octet.
    Deux différences avec la version publiée au 13/10/2026, ajoutées par le studio et à reporter sur le design
    system (cf. service/README.md, § « L’affiche du Cowork de l’IA ») :
-   - l’option `format` (carre, paysage, portrait, apercu, profil, page) et la table FORMATS. `hero: true` reste
+   - l’option `format` (carre, paysage, portrait, apercu, carte, profil, page) et la table FORMATS. `hero: true` reste
      accepté et vaut `paysage` ; carre et paysage rendent le même SVG qu’avant, à l’octet ;
    - le ton `mer` refusé avec un autre motif que `soleil` (la double impression y vire au vert).
    Seule copie dans ce dépôt : le gabarit `affiche-cowork`, le kit /kit/cowork et la charte /brand/cowork
@@ -74,6 +74,13 @@ window.CoworkIA = (function () {
       titre: { x: 720, largeur: 760, max: 112, bas: 232, ombre: 7, haut: 40 },
       pied: { x: 720, y: 348, taille: 24 },
       motif: { marseille: [1150, 62, 0.6], chiffre: [1090, -35, 0.5], bol: [1095, -35, 0.5], soleil: [1065, 22, 0.55], bulles: [1153, 2, 0.4] } },
+    // `carte` : la carte « À la une » du site, en 1200×760 comme `paysage`, mais composée pour son cadre : le motif
+    // à gauche, le titre à droite (le `paysage` centré y écrase le motif sous le titre).
+    carte: { W: 1200, H: 760,
+      kicker: { x: 880, y: 118, taille: 36, pas: 44 },
+      titre: { x: 870, largeur: 580, max: 124, bas: 470, ombre: 8, haut: 120 },
+      pied: { x: 600, y: 716, taille: 28 },
+      motif: { marseille: [-20, 300, 0.8], chiffre: [-190, -20, 0.8], bol: [-170, -10, 0.8], soleil: [-190, 20, 0.72], bulles: [-80, 20, 0.62] } },
     page: { W: 1050, H: 175, kicker: null,
       titre: { x: 540, largeur: 560, max: 72, bas: 100, ombre: 5, haut: 22 },
       pied: { x: 540, y: 152, taille: 14 },

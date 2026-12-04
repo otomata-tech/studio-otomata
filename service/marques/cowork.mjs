@@ -1,10 +1,13 @@
-// La marque « Cowork de l'IA » : un lieu Otomata au centre de Marseille, ouverture en mars 2027 (date publique
-// tranchée par Alexis le 30/11/2026 ; plus de « 6e » ni de « printemps »).
+// La marque « Mata Cowork » (ex-« Cowork de l'IA », renommée par Alexis le 04/12/2026) : un lieu Otomata au
+// centre de Marseille, ouverture en mars 2027 (date publique tranchée le 30/11/2026). « Mata » seul n'est pas
+// la marque (MATA est déposé par d'autres en classe 9) : les deux mots ne se séparent jamais.
 //
 // Ce qui fait autorité, et d'où ça vient :
 // - le dessin des affiches et les jetons : le design system « Cowork de l'IA » publié sur Claude
 //   Design, dont posts/cowork/affiche.js et brand/cowork/tokens.json sont des copies ;
-// - le logo (« le soleil sur la mer », arrêté le 13/10/2026) : brand/logos/cowork/, servi sans copie.
+// - le logo (piste B « le papier et l'encre mer », retenue le 04/12/2026) : brand/logos/cowork/mata-cowork-*.svg,
+//   générés par brand/logos/cowork/generer-mata.py, servis sans copie. Le soleil sur la mer du 13/10/2026 reste,
+//   en médaillon, pour les affiches.
 //
 // Le kit et la charte reprennent les mécanismes d'Otomata (service/kit.mjs, service/brand.mjs) ; ce
 // module ne porte que ce qui est à la marque.
@@ -21,20 +24,21 @@ const LOGOS_DIR = 'brand/logos/cowork';
 
 // Les logos du lieu. `logo` et `logo-sur-sombre` sont larges (mark + nom, texte vectorisé) : leurs
 // tailles sont des LARGEURS, la hauteur suit le viewBox. Plafond à 1024 px de large, comme pour Otomata.
+// mata-cowork-mark-16.svg (le mark redessiné pour 16 px) n'est pas dans la charte : il ne sert qu'au
+// favicon, rendu par site/mata-cowork/build.mjs.
 const LOGOS = {
-  'mark':            { fichier: 'cowork-mark.svg', nom: 'Le mark', fond: 'clair',
-                       note: 'le soleil sur la mer, anneau saffran décalé — complet, il tient jusqu’au favicon (16 px)',
-                       tailles: [1024, 512, 256, 128, 64, 32, 16] },
-  'compact':         { fichier: 'cowork-mark-compact.svg', nom: 'Compact', fond: 'clair',
-                       note: 'le disque seul, pour les surfaces rognées en cercle (avatar, pastille)', tailles: [512, 256, 128, 64] },
-  'mono-encre':      { fichier: 'cowork-mark-mono-encre.svg', nom: 'Monochrome encre', fond: 'clair',
-                       note: 'une seule couleur, pour fond clair', tailles: [1024, 512, 256] },
-  'mono-blanc':      { fichier: 'cowork-mark-mono-blanc.svg', nom: 'Monochrome clair', fond: 'sombre',
-                       note: 'une seule couleur, pour fond sombre', tailles: [1024, 512, 256] },
-  'logo':            { fichier: 'cowork-logo.svg', nom: 'Le logo', fond: 'clair',
-                       note: 'le mark et le nom en bleu mer, pour fond clair — tailles en largeur', tailles: [1024, 512, 256] },
-  'logo-sur-sombre': { fichier: 'cowork-logo-sur-sombre.svg', nom: 'Le logo, sur fond sombre', fond: 'sombre',
-                       note: 'le nom en crème — tailles en largeur', tailles: [1024, 512, 256] },
+  'logo':            { fichier: 'mata-cowork-logo.svg', nom: 'Le logo', fond: 'clair',
+                       note: '« Mata » en 800, « Cowork » en 400, le demi-soleil saffran sur la ligne de base — pour fond clair, tailles en largeur',
+                       tailles: [2048, 1024, 512, 256] },
+  'logo-sur-sombre': { fichier: 'mata-cowork-logo-sur-sombre.svg', nom: 'Le logo, sur fond sombre', fond: 'sombre',
+                       note: 'le nom en crème — tailles en largeur', tailles: [2048, 1024, 512, 256] },
+  'mark':            { fichier: 'mata-cowork-mark.svg', nom: 'Le mark', fond: 'clair',
+                       note: 'le demi-soleil posé sur l’horizon, sur un carré nuit — favicon, icône, avatar',
+                       tailles: [1024, 512, 256, 128, 64, 32] },
+  'soleil':          { fichier: 'mata-cowork-soleil.svg', nom: 'Le demi-soleil', fond: 'clair',
+                       note: 'sans fond, pour un papier clair : un tampon, un coin de page — tailles en largeur', tailles: [512, 256, 128] },
+  'medaillon':       { fichier: 'cowork-mark.svg', nom: 'Le médaillon des affiches', fond: 'clair',
+                       note: 'le soleil sur la mer (13/10/2026) : il vit dans les affiches, plus dans l’en-tête', tailles: [1024, 512, 256] },
 };
 
 /* ---------- les jetons du design system ---------- */
@@ -59,8 +63,9 @@ function couleurs() {
 // L'ordre de lecture de la palette. Toute couleur du fichier doit y être rangée : un jeton ajouté au
 // design system et absent d'ici lève une erreur au lieu de disparaître de la charte.
 const GROUPES = [
-  ['La page', ['fond', 'texte', 'texte-doux', 'encre', 'encre-filet', 'accent']],
-  ['Le papier, posé sur la page', ['papier', 'papier-texte', 'papier-texte-doux', 'papier-encre', 'papier-filet', 'papier-accent']],
+  ['La page', ['fond', 'texte', 'texte-doux', 'encre', 'encre-filet', 'accent', 'lien', 'repere', 'bande']],
+  ['Le bloc nuit', ['nuit', 'nuit-texte', 'nuit-texte-doux', 'nuit-repere']],
+  ['La carte, posée sur la page', ['papier', 'papier-texte', 'papier-texte-doux', 'papier-encre', 'papier-filet', 'papier-accent']],
   ['Papier et encre brune', ['bg', 'surface', 'paper-2', 'paper-3', 'hair', 'hair-soft', 'ink', 'ink-soft', 'mute', 'faint']],
   ['Saffran', ['saffron', 'saffron-soft', 'saffron-ink', 'on-saffron']],
   ['Terra', ['terra', 'terra-soft', 'terra-ink']],
@@ -85,9 +90,9 @@ function palette() {
 
 // Le rôle de chaque famille ; la liste des familles, elle, vient du fichier de jetons.
 const ROLES = {
-  'Bricolage Grotesque': ['Display', 'titres d’affiche, de page et de rubrique — graisse 800, approche serrée, pas d’italique'],
-  'Hanken Grotesk': ['Sans', 'tout le texte courant : corps 16 px, prose 17 px, chapô 20 px'],
-  'JetBrains Mono': ['Mono', 'repères : surtitres, moments du programme, pied d’affiche — capitales espacées de 0,12 à 0,16 em ; le nom du lieu près du mark, en minuscules'],
+  'Bricolage Grotesque': ['Display', 'titres d’affiche, de page et de rubrique — graisse 800, approche serrée, pas d’italique ; dans le logo, « Mata » en 800 et « Cowork » en 400'],
+  'Hanken Grotesk': ['Sans', 'tout le texte courant : corps 16 px, prose 17 px, chapô 20 px ; la navigation en 600'],
+  'JetBrains Mono': ['Mono', 'repères : surtitres, moments du programme, pied d’affiche — capitales espacées de 0,14 à 0,16 em'],
 };
 const typo = () => jetons().type.fonts.map(f => {
   if (!ROLES[f.family]) throw new Error(`${TOKENS} : famille sans rôle dans la charte : ${f.family}`);
@@ -119,9 +124,9 @@ function tons() {
 // formulaire). Leur format vient de la table des emplacements du dessin (SERVIS), l'avatar mis à part.
 const LIEU = 'centre de Marseille · ouverture mars 2027';
 const SITE = 'mata.work';
-const AFFICHE_KIT = { motif: 'marseille', ton: 'soleil', titre: 'Le Cowork\nde l’IA',
+const AFFICHE_KIT = { motif: 'marseille', ton: 'soleil', titre: 'Mata\nCowork',
   kicker: 'coworking · formation\ncas du vendredi', pied: `${LIEU}\n${SITE}` };
-const BANDEAU_KIT = { motif: 'soleil', ton: 'mer', titre: 'Le Cowork de l’IA' };
+const BANDEAU_KIT = { motif: 'soleil', ton: 'mer', titre: 'Mata Cowork' };
 const KIT = {
   post45: { ...AFFICHE_KIT },
   post11: { ...AFFICHE_KIT },
@@ -142,14 +147,14 @@ function htmlKit(emplacement) {
   return gabarit.build(data);
 }
 
-/** L'avatar : LinkedIn le rogne en cercle, d'où le mark COMPACT (le disque seul), posé sur le crème
- *  avec une marge — le cerne du disque ne doit pas toucher le bord du rognage. */
+/** L'avatar : le mark, plein cadre sur le fond nuit. LinkedIn le rogne en cercle ; le demi-soleil et
+ *  l'horizon restent dans le cercle inscrit, seuls les coins du carré tombent. */
 function avatar() {
   const { width, height } = FORMATS.avatar;
-  const svg = readFileSync(join(ROOT, LOGOS_DIR, LOGOS.compact.fichier), 'utf8');
-  const cote = Math.round(width * 0.88);
-  return `<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><title>Cowork de l’IA — avatar</title><style>`
-    + `html,body{margin:0;padding:0;width:${width}px;height:${height}px;overflow:hidden;background:#fefcf5}`
+  const svg = readFileSync(join(ROOT, LOGOS_DIR, LOGOS.mark.fichier), 'utf8');
+  const cote = Math.round(width * 0.9);
+  return `<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><title>Mata Cowork — avatar</title><style>`
+    + `html,body{margin:0;padding:0;width:${width}px;height:${height}px;overflow:hidden;background:#0b2e54}`
     + `svg{display:block;width:${cote}px;height:${cote}px;margin:${(height - cote) / 2}px ${(width - cote) / 2}px}`
     + `</style></head><body>${svg}</body></html>`;
 }
@@ -159,7 +164,7 @@ for (const f of Object.keys(FORMATS))
 
 export const marque = {
   id: 'cowork',
-  nom: 'Cowork de l’IA',
+  nom: 'Mata Cowork',
   fichiers: 'cowork',
   // La charte n'a qu'une adresse, sur le site du lieu : mata.work/brand (cf. marques.mjs).
   // Le site a quitté cowork.otomata.tech le 04/12/2026 (décision d'Alexis) : son /brand
@@ -169,12 +174,12 @@ export const marque = {
   logos: { dossier: LOGOS_DIR, table: LOGOS },
 
   charte: {
-    titre: 'Cowork de l’IA · charte de marque',
-    intro: 'Le logo, la palette, la typographie et les quatre tons d’affiche du Cowork de l’IA, un lieu Otomata '
+    titre: 'Mata Cowork · charte de marque',
+    intro: 'Le logo, la palette, la typographie et les quatre tons d’affiche de Mata Cowork, un lieu Otomata '
       + 'au centre de Marseille, ouverture en mars 2027. Cette page est publique : elle se donne telle quelle à un '
       + 'imprimeur, un presta ou un partenaire. Tout y est téléchargeable.',
     sousTitreLogos: 'SVG, et PNG transparents',
-    sousTitrePalette: 'jetons du design system « Cowork de l’IA »',
+    sousTitrePalette: 'jetons du design system « Mata Cowork »',
     palette,
     typo,
     empreinte(h) {
@@ -188,12 +193,12 @@ export const marque = {
         note: 'réservé à l’équipe Otomata (connexion demandée)' },
     }),
     notes: [
-      '<b>La page en bleu mer, le papier crème</b> : la page du site est en bleu mer <code>#1f6dba</code>, texte crème ; '
-        + 'les blocs posés dessus (cartes, encadrés, formulaires) sont du papier crème à encre foncée. Le saffran n’y sert '
-        + 'qu’au décor (filets, puces, soulignés) : sur le bleu, il ne tient pas en texte. Les autres couleurs de la charte '
-        + 's’expriment dans les affiches.',
-      '<b>Le logo, c’est le soleil sur la mer.</b> Le mark complet tient jusqu’au favicon (16 px). La variante '
-        + '<b>compacte</b> (le disque seul) sert aux surfaces rognées en cercle, où l’anneau décalé tomberait hors du visible.',
+      '<b>Le papier et l’encre mer</b> : la page est en papier crème <code>#fefcf5</code>, le texte en bleu nuit '
+        + '<code>#0b2e54</code>. Les cartes sont du papier blanc, arrondi à 8 px, avec une ombre douce. Un seul bloc nuit '
+        + 'par page porte l’appel principal. La couleur vive vit dans les affiches ; le saffran n’est jamais un texte sur crème.',
+      '<b>Mata Cowork, en deux mots, toujours.</b> « Mata » en gras, « Cowork » en maigre, le demi-soleil après : on '
+        + 'n’écrit jamais « Mata » seul, ni dans le logo ni dans le texte. Le <b>mark</b> (le demi-soleil sur l’horizon, '
+        + 'sur un carré nuit) sert au favicon, à l’icône et à l’avatar ; le <b>médaillon</b> rond reste aux affiches.',
       '<b>L’affiche se règle, elle ne se redessine pas</b> : un motif, un ton, un titre court, un pied. Pas de cinquième '
         + 'ton, pas de dégradé, pas de photo dans l’affiche, pas plus de trois lignes de titre.',
       '<b>Le ton</b> : un prix s’écrit toujours avec « HT » et son unité (« 200 € HT / mois »). Le lieu se dit '
@@ -204,10 +209,10 @@ export const marque = {
   },
 
   kit: {
-    titre: 'Cowork de l’IA · kit de marque',
-    intro: 'Les visuels fixes du Cowork de l’IA, un par emplacement LinkedIn, dans le langage des affiches. '
+    titre: 'Mata Cowork · kit de marque',
+    intro: 'Les visuels fixes de Mata Cowork, un par emplacement LinkedIn, dans le langage des affiches. '
       + 'Rien à remplir : on télécharge.',
-    identite: () => `Le Cowork de l’IA — ${LIEU} — ${SITE}`,
+    identite: () => `Mata Cowork — ${LIEU} — ${SITE}`,
     visuels: FORMATS,
     html: htmlKit,
     // Comme le gabarit : un JPEG qualité 90 à côté de chaque PNG — le PNG du 4:5 pèse ~9 Mo, celui de
@@ -219,7 +224,7 @@ export const marque = {
       '<b>Les bannières sont des affiches couchées</b> : tartan, soleil levant, titre crème à ombre d’encre, lieu et '
         + 'adresse en pied. Elles se composent pour leur cadre — le titre et le pied restent hors de la zone de la photo '
         + 'de profil, le soleil est décoratif et peut être rogné sur mobile.',
-      '<b>L’avatar est le mark compact</b> : LinkedIn l’affiche en rond.',
+      '<b>L’avatar est le mark</b>, plein cadre sur le fond nuit : LinkedIn l’affiche en rond, le soleil y reste entier.',
       '<b>PNG ou JPEG ?</b> Le grain de papier rend les PNG lourds (jusqu’à ~9 Mo pour le 4:5). Pour LinkedIn, prendre '
         + 'le <b>JPEG</b> : la couverture de page y est limitée à 3 Mo. Le PNG reste la version sans perte (impression).',
       '<b>Une affiche à vous</b> (un événement, une offre) se fait dans le générateur, gabarit « Affiche du Cowork de l’IA ».',

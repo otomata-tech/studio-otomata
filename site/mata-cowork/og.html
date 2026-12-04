@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mata Cowork — image de partage</title>
+<!-- L'image de partage de mata.work (1200×630), piste B « le papier et l'encre mer » (04/12/2026).
+     Une idée : le soleil se pose sur l'horizon de Marseille. Rendue par build.mjs. -->
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(../../brand/cowork/polices/BricolageGrotesque-variable.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:"JetBrains Mono";src:url(../../brand/cowork/polices/JetBrainsMono-variable.woff2) format("woff2");font-weight:100 800}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+.og{position:relative;width:1200px;height:630px;background:#fefcf5;overflow:hidden}
+.trame{position:absolute;inset:0 0 230px 0;background-image:radial-gradient(rgba(31,109,186,.22) 1.4px,transparent 2px);background-size:10px 10px}
+.mer{position:absolute;left:0;right:0;top:400px;bottom:0;background-color:#1f6dba;
+  background-image:repeating-linear-gradient(180deg,transparent 0 18px,#0b2e54 18px 22px),radial-gradient(rgba(11,46,84,.45) 1.3px,transparent 1.9px);
+  background-size:auto,9px 9px}
+.horizon{position:absolute;left:0;right:0;top:394px;height:8px;background:#0b2e54}
+.soleil{position:absolute;top:244px;width:300px;height:150px;border-radius:150px 150px 0 0}
+.soleil.terra{left:820px;background:#e84b16;transform:translate(9px,-7px)}
+.soleil.saffran{left:812px;background:#f0b41e}
+.surtitre{position:absolute;left:76px;top:196px;font:700 21px/1 "JetBrains Mono",monospace;letter-spacing:.16em;color:#621b04}
+.nom{position:absolute;left:70px;top:254px;display:flex;align-items:baseline;gap:28px;color:#0b2e54;
+  font-family:"Bricolage Grotesque",sans-serif;font-size:120px;line-height:1;letter-spacing:-.03em;font-variation-settings:"opsz" 96}
+.nom b{font-weight:800}.nom span{font-weight:400}
+.pied{position:absolute;left:76px;bottom:62px;font:700 21px/1 "JetBrains Mono",monospace;letter-spacing:.16em;color:#fefcf5}
+.grain{position:absolute;inset:0;opacity:.24;mix-blend-mode:multiply}
+</style>
+</head>
+<body>
+<div class="og">
+  <div class="trame"></div>
+  <div class="soleil terra"></div>
+  <div class="soleil saffran"></div>
+  <div class="mer"></div>
+  <div class="horizon"></div>
+  <div class="surtitre">COWORKING · FORMATION · ÉVÉNEMENTS</div>
+  <div class="nom"><b>Mata</b><span>Cowork</span></div>
+  <div class="pied">CENTRE DE MARSEILLE · OUVERTURE MARS 2027</div>
+  <svg class="grain" width="1200" height="630" aria-hidden="true">
+    <filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .04  0 0 0 0 .18  0 0 0 0 .33  0 0 0 1.6 -.55"/></filter>
+    <rect width="1200" height="630" filter="url(#g)"/>
+  </svg>
+</div>
+</body>
+</html>

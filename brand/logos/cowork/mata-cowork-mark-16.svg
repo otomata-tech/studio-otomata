@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mata Cowork">
+  <rect width="64" height="64" rx="10" fill="#0b2e54"/>
+  <path fill="#f0b41e" d="M8 40 A24 24 0 0 1 56 40 Z"/>
+  <rect x="4" y="44" width="56" height="12" fill="#2a87d8"/>
+</svg>

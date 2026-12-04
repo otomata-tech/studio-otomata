@@ -53,37 +53,41 @@ pages. Les fichiers ont été supprimés le 2026-09-03, ici comme dans `oto-webs
 `otomata.tech` sert désormais **un seul fichier**, `public/logo-otomata.svg` (le mark complet),
 déclaré à la fois comme `rel="icon"` et comme `logo` du JSON-LD.
 
-## Le Cowork de l'IA — la marque du lieu
+## Mata Cowork — la marque du lieu
 
-**Le Cowork de l'IA** est un lieu Otomata au centre de Marseille (ouverture en mars 2027,
-cowork.otomata.tech). Il a sa propre identité, née de la charte Otomata le 13/10/2026 : les mêmes
-jetons (crème, encre brune, quatre confettis, trois polices), une autre voix — des **affiches façon
-risographie** (aplat, tartan tramé, formes doublées d'une copie décalée, grand titre Bricolage
-Grotesque 800 crème à ombre d'encre, grain) et **une seule encre** pour la structure, le bleu mer
-`#1f6dba`.
+**Mata Cowork** (« Le Cowork de l'IA » jusqu'au 04/12/2026) est un lieu Otomata au centre de Marseille :
+coworking, formation des équipes d'entreprises et événements autour de l'IA, ouverture en mars 2027, site
+**mata.work**. « Mata » seul n'est pas la marque (MATA est déposé par d'autres en classe 9 ; analyse
+d'« otom legal » en cours) : on écrit toujours les deux mots.
+
+Depuis le 04/12/2026, piste B **« le papier et l'encre mer »** (planche :
+<https://claude.ai/artifact/Lim7m3FjWrPP17Qs3yiYxx>) : page en papier crème, texte bleu nuit `#0b2e54`,
+cartes blanches arrondies à ombre douce, un seul bloc nuit par page ; la couleur vive vit dans les
+**affiches façon risographie** (aplat, tartan tramé, formes doublées d'une copie décalée, grain), qui
+ne changent pas. Règles d'usage des composants : `cowork/README.md`.
 
 **Ce qui fait autorité, et où :**
 
 | quoi | autorité | copie dans ce dépôt |
 |---|---|---|
-| le dessin des affiches | le design system « Cowork de l'IA » sur Claude Design (<https://claude.ai/artifact/NHNVP9oFub3DLSPXVHPCbj>, `components/bundle.js`), lui-même porté de `cowork.otomata.tech/src/components/Affiche.vue` | `posts/cowork/affiche.js` — le bundle à l'octet, plus l'option `format` ajoutée par le studio (à reporter sur le design system, cf. `service/README.md`) |
-| les jetons (couleurs, typo, espacements) | le même design system (`tokens.json`) | `cowork/tokens.json`, copie à l'octet (un JSON ne porte pas de commentaire : sa provenance est ici et dans son bloc `meta`) |
+| le dessin des affiches | le design system « Cowork de l'IA » sur Claude Design (<https://claude.ai/artifact/NHNVP9oFub3DLSPXVHPCbj>, `components/bundle.js`), lui-même porté de `cowork.otomata.tech/src/components/Affiche.vue` | `posts/cowork/affiche.js` — le bundle à l'octet, plus l'option `format` ajoutée par le studio |
+| les jetons (couleurs, typo, rayons, ombres) | **ce dossier** : `cowork/tokens.json`, refait pour Mata Cowork le 04/12/2026 (le design system Claude Design est à remettre à jour depuis ce fichier) | — |
+| les polices | `cowork/polices/` (variables, licence OFL) : Bricolage Grotesque, Hanken Grotesk, JetBrains Mono | — |
+| le logo | **ce dossier** : `logos/cowork/mata-cowork-*.svg`, générés par `logos/cowork/generer-mata.py` | aucune — le studio le sert depuis `logos/cowork/` |
+| l'image de partage et les favicons du site | `../site/mata-cowork/` (`og.html`, `build.mjs`) | rendus dans `out/site/cowork/mata/`, livrés au site |
 | l'affiche en tête des PDF du Cowork (gabarit `affiche` de md2pdf) | le même dessin, porté en SVG statique le 13/10/2026 | `admin/legal/templates/affiche/` sur le Drive ; pipeline documenté dans `../documents/README.md` |
-| le logo | **ce dossier** : `logos/cowork/`, arrêté le 13/10/2026 | aucune — le studio le sert depuis `logos/cowork/` |
 
-Une évolution du dessin ou des jetons se décide sur le design system, puis se recopie ici ; une
-évolution du logo se fait ici, puis se reporte sur le design system (son guide dit encore, au
-13/10/2026, que le lieu « signe avec le mark d'Otomata » : c'est périmé).
-
-### `logos/cowork/` — le soleil sur la mer
-- `cowork-mark.svg` — **LE mark** : un disque saffran sur lequel monte une mer bleue à vagues crème, cerné de bleu nuit `#0b2e54`, et l'anneau saffran décalé (la grammaire du mark Otomata). Complet, il tient jusqu'à 16 px : c'est le favicon
-- `cowork-mark-compact.svg` — le disque seul, pour les surfaces **rognées en cercle** (avatar LinkedIn, pastille)
-- `cowork-mark-mono-encre.svg` / `cowork-mark-mono-blanc.svg` — monochromes, fond clair / fond sombre
-- `cowork-logo.svg` — le mark et « Cowork de l'IA » en bleu mer, texte vectorisé (aucune police à installer)
-- `cowork-logo-sur-sombre.svg` — le même, le nom en crème
+### `logos/cowork/` — Mata Cowork
+- `mata-cowork-logo.svg` — **LE logo** : « Mata » en Bricolage 800, « Cowork » en 400, le demi-soleil saffran posé sur la ligne de base ; bleu nuit, texte vectorisé (aucune police à installer)
+- `mata-cowork-logo-sur-sombre.svg` — le même, le nom en crème
+- `mata-cowork-mark.svg` — **le mark** : le demi-soleil sur l'horizon, sur un carré nuit ; favicon dès 32 px, icône, avatar
+- `mata-cowork-mark-16.svg` — le mark redessiné pour 16 px (horizon calé sur le pixel)
+- `mata-cowork-soleil.svg` — le demi-soleil seul, sans fond, pour un papier clair
+- `cowork-mark.svg` — **le médaillon** du 13/10/2026 (le soleil sur la mer) : il reste dans les affiches, plus dans l'en-tête
+- `generer-mata.py` — régénère les cinq `mata-cowork-*.svg` ; on ne les retouche pas à la main
 
 ### Publiée en ligne
-- **`cowork.otomata.tech/brand`** — la charte **publique**, sa seule adresse (décision d'Alexis du 30/11/2026 ; `otomata.tech/brand/cowork` y redirige) : logos (SVG et PNG transparents), palette lue dans `cowork/tokens.json`, typo, les quatre tons d'affiche avec un exemple chacun.
+- **`mata.work/brand`** — la charte **publique**, sa seule adresse (`cowork.otomata.tech/brand` et `otomata.tech/brand/cowork` y redirigent) : logos (SVG et PNG transparents), palette lue dans `cowork/tokens.json`, typo, les quatre tons d'affiche avec un exemple chacun.
 - **`admin.otomata.tech/studio/kit/cowork`** — le kit (derrière la connexion de l'admin) : un visuel par emplacement LinkedIn, dans le langage des affiches.
 - **Le gabarit « Affiche du Cowork de l'IA »** du générateur (`affiche-cowork`) — une affiche à soi : un événement, une offre.
 

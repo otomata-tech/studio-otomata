@@ -190,7 +190,7 @@ défilent en boucle : chacune tient seule et répète l'adresse, personne n'atte
 ### Deux marques : Otomata et le Cowork de l'IA
 
 Depuis le 13/10/2026 le studio sert une seconde marque, **le Cowork de l'IA** (un lieu Otomata au
-centre de Marseille, ouverture en mars 2027, cowork.otomata.tech). Une **marque** porte ses logos, sa
+centre de Marseille, ouverture en février 2027, cowork.otomata.tech). Une **marque** porte ses logos, sa
 charte (palette, typo, ce qui lui est propre) et son kit ; les moteurs et les pages sont communs :
 
 | pièce | rôle |

@@ -56,7 +56,7 @@ déclaré à la fois comme `rel="icon"` et comme `logo` du JSON-LD.
 ## Mata Cowork — la marque du lieu
 
 **Mata Cowork** (« Le Cowork de l'IA » jusqu'au 04/12/2026) est un lieu Otomata au centre de Marseille :
-coworking, formation des équipes d'entreprises et événements autour de l'IA, ouverture en mars 2027, site
+coworking, formation des équipes d'entreprises et événements autour de l'IA, ouverture en février 2027, site
 **mata.work**. « Mata » seul n'est pas la marque (MATA est déposé par d'autres en classe 9 ; analyse
 d'« otom legal » en cours) : on écrit toujours les deux mots.
 
@@ -92,7 +92,7 @@ ne changent pas. Règles d'usage des composants : `cowork/README.md`.
 - **Le gabarit « Affiche du Cowork de l'IA »** du générateur (`affiche-cowork`) — une affiche à soi : un événement, une offre.
 
 Le ton (guide du design system) : prix toujours avec « HT » et son unité, lieu « centre de Marseille », date
-« ouverture mars 2027 », jamais d'adresse avant la signature du bail, jamais d'emoji, jamais de chiffre ni de témoignage inventé.
+« ouverture février 2027 », jamais d'adresse avant la signature du bail, jamais d'emoji, jamais de chiffre ni de témoignage inventé.
 
 ## Publiée en ligne
 

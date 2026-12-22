@@ -28,7 +28,7 @@ souligné d'un filet saffran de 3 px (`trait-soleil`).
 Surtitre mono en capitales `color-repere` → titre Bricolage 800 (`titre-page`, sans ombre) → chapô
 `color-texte-doux` 44 ch au plus → deux boutons. À droite, une affiche riso (rayon
 `radius-affiche`, ombre `shadow-affiche`). Lieu et date : « centre de Marseille · ouverture en
-mars 2027 », jamais d'adresse, jamais de prix.
+février 2027 », jamais d'adresse, jamais de prix.
 
 ## Boutons
 - **Plein** : fond `color-encre`, texte crème, 700, pilule. Un seul par écran visible.
@@ -57,7 +57,7 @@ Erreur : texte `color-repere`, jamais le seul rouge.
 
 ## Pied de page
 Bande `color-bande` ouverte par la ligne d'horizon bleu mer (`trait-horizon`, 5 px). Le logo en
-grand à gauche ; à droite « centre de Marseille · ouverture mars 2027 » et « un lieu Otomata ·
+grand à gauche ; à droite « centre de Marseille · ouverture février 2027 » et « un lieu Otomata ·
 mata.work », en `color-texte-doux`.
 
 ## Ce qu'on ne fait pas

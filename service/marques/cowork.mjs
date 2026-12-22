@@ -1,5 +1,5 @@
 // La marque « Mata Cowork » (ex-« Cowork de l'IA », renommée par Alexis le 04/12/2026) : un lieu Otomata au
-// centre de Marseille, ouverture en mars 2027 (date publique tranchée le 30/11/2026). « Mata » seul n'est pas
+// centre de Marseille, ouverture en février 2027 (date publique tranchée le 22/12/2026). « Mata » seul n'est pas
 // la marque (MATA est déposé par d'autres en classe 9) : les deux mots ne se séparent jamais.
 //
 // Ce qui fait autorité, et d'où ça vient :
@@ -122,7 +122,7 @@ function tons() {
 
 // Les visuels du kit sont des affiches, rendues par le gabarit `affiche-cowork` (mêmes contrôles que le
 // formulaire). Leur format vient de la table des emplacements du dessin (SERVIS), l'avatar mis à part.
-const LIEU = 'centre de Marseille · ouverture mars 2027';
+const LIEU = 'centre de Marseille · ouverture février 2027';
 const SITE = 'mata.work';
 const AFFICHE_KIT = { motif: 'marseille', ton: 'soleil', titre: 'Mata\nCowork',
   kicker: 'coworking · formation\ncas du vendredi', pied: `${LIEU}\n${SITE}` };
@@ -176,7 +176,7 @@ export const marque = {
   charte: {
     titre: 'Mata Cowork · charte de marque',
     intro: 'Le logo, la palette, la typographie et les quatre tons d’affiche de Mata Cowork, un lieu Otomata '
-      + 'au centre de Marseille, ouverture en mars 2027. Cette page est publique : elle se donne telle quelle à un '
+      + 'au centre de Marseille, ouverture en février 2027. Cette page est publique : elle se donne telle quelle à un '
       + 'imprimeur, un presta ou un partenaire. Tout y est téléchargeable.',
     sousTitreLogos: 'SVG, et PNG transparents',
     sousTitrePalette: 'jetons du design system « Mata Cowork »',
@@ -202,7 +202,7 @@ export const marque = {
       '<b>L’affiche se règle, elle ne se redessine pas</b> : un motif, un ton, un titre court, un pied. Pas de cinquième '
         + 'ton, pas de dégradé, pas de photo dans l’affiche, pas plus de trois lignes de titre.',
       '<b>Le ton</b> : un prix s’écrit toujours avec « HT » et son unité (« 200 € HT / mois »). Le lieu se dit '
-        + '« centre de Marseille », jamais une adresse ; la date publique s’écrit « ouverture mars 2027 ». Jamais d’emoji, jamais de chiffre ni de témoignage inventé.',
+        + '« centre de Marseille », jamais une adresse ; la date publique s’écrit « ouverture février 2027 ». Jamais d’emoji, jamais de chiffre ni de témoignage inventé.',
       '<b>Les titres d’affiche viennent de Google Fonts</b> (Bricolage Grotesque, JetBrains Mono) : un SVG d’affiche '
         + 'ouvert sur une machine qui n’a pas ces polices sort en fonte de substitution. Pour l’imprimé, préférer le PNG.',
     ],

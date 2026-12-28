@@ -27,9 +27,11 @@ const PROMPT_BASE = 'Retouche photo réaliste et discrète de ce portrait d\'év
   + 'le cadrage, la personne, son visage, ses vêtements, le badge, et tous les logos et textes du fond. '
   + 'Aucun élément ajouté ni retiré.';
 
-// Le premier qui répond gagne ; le travail rendu dit lequel a servi.
-const MODELES = ['gemini-3-pro-image-preview', 'gemini-3-pro-image', 'gemini-2.5-flash-image'];
-const ENDPOINT = m => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
+// Un seul modèle, en disponibilité générale et nommé par sa version, jamais de préversion
+// (règle du socle, « Modèles d'IA »). Pas de repli : s'il ne répond pas, la retouche échoue
+// et le dit. Statut lu le 28/12/2026 : https://aistudio.google.com/docs/deprecations
+const MODELE = 'gemini-3-pro-image';
+const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODELE}:generateContent`;
 
 const erreur = (msg, status) => Object.assign(new Error(msg), { status });
 
@@ -70,20 +72,18 @@ async function passeIA(dataUri, prompt, w, h) {
       { inline_data: { mime_type: 'image/jpeg', data: dataUri.split(',')[1] } }] }],
     generationConfig: { responseModalities: ['IMAGE', 'TEXT'],
       imageConfig: { imageSize: '2K', aspectRatio: ratio(w, h) } },
+    // Google ne garde pas la photo dans les journaux du projet, quel que soit son réglage.
+    store: false,
   };
-  const refus = [];
-  for (const modele of MODELES) {
-    const rep = await fetch(ENDPOINT(modele), { method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cle },
-      body: JSON.stringify(corps) });
-    if (!rep.ok) { refus.push(`${modele} → ${rep.status} ${(await rep.text()).slice(0, 120)}`); continue; }
-    const j = await rep.json();
-    const part = j.candidates?.[0]?.content?.parts?.find(p => p.inline_data || p.inlineData);
-    const data = (part?.inline_data || part?.inlineData)?.data;
-    if (!data) { refus.push(`${modele} → aucune image dans la réponse`); continue; }
-    return { uri: `data:image/png;base64,${data}`, modele };
-  }
-  throw erreur(`aucun modèle d'image n'a répondu (${refus.join(' · ')})`, 502);
+  const rep = await fetch(ENDPOINT, { method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cle },
+    body: JSON.stringify(corps) });
+  if (!rep.ok) throw erreur(`${MODELE} a refusé la retouche : ${rep.status} ${(await rep.text()).slice(0, 120)}`, 502);
+  const j = await rep.json();
+  const part = j.candidates?.[0]?.content?.parts?.find(p => p.inline_data || p.inlineData);
+  const data = (part?.inline_data || part?.inlineData)?.data;
+  if (!data) throw erreur(`${MODELE} : aucune image dans la réponse`, 502);
+  return `data:image/png;base64,${data}`;
 }
 
 /** La page de travail : les opérations, le travail à faire, et une promesse à lire. */
@@ -175,21 +175,18 @@ export async function travaille(id, { recadre = null, egalise = true, ia = false
   try {
     const source = uploads.dataUri(id);
     let base = await execute(dir, { source, recadre: cadre, egalise }, 'base.html');
-    let modele = null;
-
     if (ia) {
       const p = [PROMPT_BASE, String(prompt || '').trim()].filter(Boolean).join(' ');
-      const rendu = await passeIA(base.image, p, base.largeur, base.hauteur);
-      modele = rendu.modele;
+      const image = await passeIA(base.image, p, base.largeur, base.hauteur);
       base = await execute(dir,
         { source: base.image, recadre: null, egalise: false,
-          ia: { image: rendu.uri, zone: cible, flou: 18 } }, 'retouche.html');
+          ia: { image, zone: cible, flou: 18 } }, 'retouche.html');
     }
 
     const recu = uploads.depose(enBuffer(base.image), 'image/jpeg');
     uploads.purge();
     return { ...recu, largeur: base.largeur, hauteur: base.hauteur, source: id,
-      passes: { recadre: !!cadre, egalise: !!egalise, ia: !!ia }, modele };
+      passes: { recadre: !!cadre, egalise: !!egalise, ia: !!ia }, modele: ia ? MODELE : null };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

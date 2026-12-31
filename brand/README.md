@@ -22,7 +22,13 @@ git.
 
 ## Deux marques distinctes
 
-| | **Otomata** (société) | **Oto** (produit / assistant) |
+**2026-12-31 — la marque d'oto now n'est pas tenue ici.** Sa charte (prune et pastels, anneau
+terracotta) est tenue par l'équipe d'oto now, dans son propre espace de travail ; elle n'est pas
+recopiée dans ce dépôt. Ce que ce dossier dit d'« Oto » décrit l'ancienne marque **oto.cx**, au
+rond jaune : elle sert encore aux surfaces oto.cx tant qu'elles existent, **jamais à un support
+d'oto now**.
+
+| | **Otomata** (société) | **Oto** (oto.cx, ancienne marque) |
 |---|---|---|
 | Sites | otomata.tech | oto.cx (ex-oto.ninja), docs.oto.cx, oto.zone, dashboards |
 | Couleur d'identité | **saffran `#f0b41e`** (le violet a été retiré le 2026-09-03) | **saffran `#f0b41e`** |
@@ -127,7 +133,10 @@ abandonnée est parti, l'historique git le garde) :
 Supprimés : `otomata-logo-violet.svg`, `otomata-mark-orange.svg`, `otomata-deck-disc.svg`,
 `otomata-og.jpg`, `icon.svg`, `favicon.svg`. Aucun n'était référencé ailleurs que par ce README.
 
-### `logos/oto/` — marque produit
+### `logos/oto/` — ancienne marque produit (oto.cx)
+⚠️ **À ne pas utiliser pour oto now**, qui a sa propre charte et ses propres fichiers de logo
+(voir « Deux marques distinctes »). La suite vaut pour oto.cx seulement.
+
 **Le mark d'oto est l'open O, le rond cassé jaune, partout** : oto.cx, docs.oto.cx, les
 dashboards, la page de connexion. Un seul dessin, `oto-dashboard-mark.svg` ; tous les rasters en
 sont **rendus**, jamais retouchés à la main.

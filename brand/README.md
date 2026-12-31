@@ -133,6 +133,15 @@ abandonnée est parti, l'historique git le garde) :
 Supprimés : `otomata-logo-violet.svg`, `otomata-mark-orange.svg`, `otomata-deck-disc.svg`,
 `otomata-og.jpg`, `icon.svg`, `favicon.svg`. Aucun n'était référencé ailleurs que par ce README.
 
+### `logos/mento/` — mento (mento.cc)
+Le logo du 22/12/2026 : deux barres de son, deux lignes de texte. Cuivre `#c87941`, vert `#2a5a4a`,
+crème `#f2ebe0`, fond `#1e3a32`. Les fichiers sortent des deux `generer.py`, jamais d'une retouche à la main.
+- `logo/` — la pastille, les logotypes, les favicons et l'image de partage, rangés selon leur place chez
+  les consommateurs : `site/` pour `otomata-tech/mento.cc`, `app/` pour `otomata-tech/mento`
+  (copies à l'octet) ; `planche.png` pour le contrôle
+- `barre-systeme/` — les cinq icônes d'état du client (repos, enregistrement, pause, interrompu, dictée),
+  en SVG et PNG 16 px et @2x ; copies à l'octet dans `src/mento/icons/` de `otomata-tech/mento`
+
 ### `logos/oto/` — ancienne marque produit (oto.cx)
 ⚠️ **À ne pas utiliser pour oto now**, qui a sa propre charte et ses propres fichiers de logo
 (voir « Deux marques distinctes »). La suite vaut pour oto.cx seulement.

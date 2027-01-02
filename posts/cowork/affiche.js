@@ -2,10 +2,11 @@
    COPIE du bundle du design system « Cowork de l’IA » publié sur Claude Design
    (https://claude.ai/artifact/NHNVP9oFub3DLSPXVHPCbj, fichier components/bundle.js, synchronisé le 13/10/2026).
    LE DESIGN SYSTEM FAIT AUTORITÉ sur ce dessin : une évolution s’y décide, puis se recopie ici à l’octet.
-   Deux différences avec la version publiée au 13/10/2026, ajoutées par le studio et à reporter sur le design
+   Trois différences avec la version publiée au 13/10/2026, ajoutées par le studio et à reporter sur le design
    system (cf. service/README.md, § « L’affiche du Cowork de l’IA ») :
    - l’option `format` (carre, paysage, portrait, apercu, carte, profil, page) et la table FORMATS. `hero: true` reste
      accepté et vaut `paysage` ; carre et paysage rendent le même SVG qu’avant, à l’octet ;
+   - le format `bandeau`, le dessin sans aucun texte, pour la tête des posts (gabarit `post-cowork`) ;
    - le ton `mer` refusé avec un autre motif que `soleil` (la double impression y vire au vert).
    Seule copie dans ce dépôt : le gabarit `affiche-cowork`, le kit /kit/cowork et la charte /brand/cowork
    la lisent toutes ici, par service/marques/cowork-affiche.mjs.
@@ -81,6 +82,10 @@ window.CoworkIA = (function () {
       titre: { x: 870, largeur: 580, max: 124, bas: 470, ombre: 8, haut: 120 },
       pied: { x: 600, y: 716, taille: 28 },
       motif: { marseille: [-20, 300, 0.8], chiffre: [-190, -20, 0.8], bol: [-170, -10, 0.8], soleil: [-190, 20, 0.72], bulles: [-80, 20, 0.62] } },
+    // `bandeau` : le dessin seul, sans aucun texte, en tête d'un post (posts/cowork/template-post.html) : le titre
+    // se lit mal sur le tartan, il se pose donc dessous, sur un aplat.
+    bandeau: { W: 1200, H: 470, kicker: null, titre: null, pied: null,
+      motif: { marseille: [0, 14, 1.5], chiffre: [81, -165, 0.85], bol: [150, -118, 0.75], soleil: [90, -123, 0.85], bulles: [146, -136, 0.75] } },
     page: { W: 1050, H: 175, kicker: null,
       titre: { x: 540, largeur: 560, max: 72, bas: 100, ombre: 5, haut: 22 },
       pied: { x: 540, y: 152, taille: 14 },
@@ -119,13 +124,14 @@ window.CoworkIA = (function () {
     // Sur le fond cobalt du ton mer, la double impression saffran ou terra (mode produit) des autres motifs vire au
     // vert sale : le ton mer ne se combine qu’avec le soleil, comme sur le site.
     if (o.ton === 'mer' && o.motif !== 'soleil') throw new Error('Affiche : le ton « mer » ne va qu’avec le motif « soleil » (reçu : ' + o.motif + ').');
-    if (!o.titre || !o.titre.length) throw new Error('Affiche : il faut un titre (liste de lignes).');
     if (o.motif === 'chiffre' && !o.chiffre) throw new Error('Affiche : le motif « chiffre » demande un chiffre.');
 
     if (o.hero && o.format && o.format !== 'paysage') throw new Error('Affiche : hero vaut le format paysage, pas « ' + o.format + ' ».');
     var format = o.format || (o.hero ? 'paysage' : 'carre');
     var f = Object.prototype.hasOwnProperty.call(FORMATS, format) ? FORMATS[format] : null;
     if (!f) throw new Error('Affiche : format « ' + format + ' » inconnu (' + Object.keys(FORMATS).join(', ') + ').');
+    if (f.titre && (!o.titre || !o.titre.length)) throw new Error('Affiche : il faut un titre (liste de lignes).');
+    if (!f.titre && ((o.titre && o.titre.length) || (o.pied && o.pied.length))) throw new Error('Affiche : le format « ' + format + ' » ne porte aucun texte.');
     if (o.kicker && o.kicker.length && !f.kicker) throw new Error('Affiche : le format « ' + format + ' » n’a pas de place pour un kicker.');
     var place = f.motif[o.motif];
     if (o.motif === 'marseille' && !place) throw new Error('Affiche : le format « ' + format + ' » ne place pas le motif marseille.');
@@ -217,6 +223,7 @@ window.CoworkIA = (function () {
     }
     if (cadre) s.push('</g>');
 
+    if (f.titre) {
     // Grand titre : sa taille suit la ligne la plus longue (≈ 0,5 em par caractère en Bricolage 800), plafonnée
     // par le format (150 dans le carré).
     var plusLongue = Math.max.apply(null, o.titre.map(function (l) { return l.length; }));
@@ -233,6 +240,7 @@ window.CoworkIA = (function () {
       o.titre.map(function (l, j) { return '<text x="' + (f.titre.x + f.titre.ombre) + '" y="' + (yTitre + j * ligne + f.titre.ombre) + '" text-anchor="middle" fill="' + t.ombre + '" font-size="' + taille + '" ' + styleTitre + '>' + esc(l) + '</text>'; }).join(''),
       o.titre.map(function (l, j) { return '<text x="' + f.titre.x + '" y="' + (yTitre + j * ligne) + '" text-anchor="middle" fill="' + t.titre + '" stroke="' + t.ombre + '" stroke-width="3" font-size="' + taille + '" ' + styleTitre + '>' + esc(l) + '</text>'; }).join(''),
       '</g>');
+    }
 
     // Le pied : une ligne, ou une liste de lignes (un bandeau y met le lieu, puis l’adresse).
     var pieds = o.pied ? [].concat(o.pied) : [];
@@ -242,7 +250,7 @@ window.CoworkIA = (function () {
     });
     s.push('<rect width="' + W + '" height="' + H + '" filter="url(#' + id + '-grain)" opacity=".22" ' + MUL + '/>');
 
-    var label = (o.kicker || []).concat(o.titre, pieds.length ? pieds : ['']).join(' — ');
+    var label = (o.kicker || []).concat(o.titre || ['Mata Cowork'], pieds.length ? pieds : ['']).join(' — ');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) +
       '" style="display:block;width:100%;height:auto;background:' + creme + '">' + s.join('') + '</svg>';
   }

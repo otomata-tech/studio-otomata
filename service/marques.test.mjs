@@ -37,3 +37,8 @@ test('charte du Cowork : URL relatives à mata.work/brand, sans passage vers Oto
   assert.equal(liste().find(m => m.id === 'cowork').charte, 'https://mata.work/brand');
   assert.equal(etat(get('otomata')).marques.find(m => m.id === 'cowork').charte, 'https://mata.work/brand');
 });
+
+test('kit du Cowork : chaque visuel passe les contrôles de son gabarit', () => {
+  const { kit } = get('cowork');
+  for (const f of Object.keys(kit.visuels)) assert.match(kit.html(f), /<svg/, f);
+});

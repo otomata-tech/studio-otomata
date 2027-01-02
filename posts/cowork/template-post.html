@@ -1,0 +1,68 @@
+<!-- Le post LinkedIn de Mata Cowork : un dessin d'affiche, le titre sur un aplat, une liste courte, le pied
+     de marque. 1200×1500. Choisi par Alexis le 02/01/2027 : le titre se lisait mal posé sur le tartan.
+     La taille des textes s'ajuste à la saisie, dans des bornes de lisibilité ; au-delà, la page lève une
+     erreur et le rendu échoue, plutôt que de livrer un texte coupé. -->
+<style>
+/* __FONTS__ */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:1500px;overflow:hidden;background:#fefcf5}
+.post{width:1200px;height:1500px;display:flex;flex-direction:column;font-family:'Hanken Grotesk',sans-serif;color:#0b2e54}
+.dessin{flex:none;height:470px}
+.tete{flex:none;padding:34px 72px 46px;background:var(--aplat);color:var(--texte);border-top:12px solid #0b2e54}
+.sur{font-weight:600;font-size:32px;line-height:1.2;white-space:nowrap;width:max-content;margin-bottom:14px}
+.titre{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.035em;line-height:.98}
+.titre span{display:block;width:max-content;white-space:nowrap}
+ol{list-style:none;flex:1;min-height:0;margin:8px 72px;display:flex;flex-direction:column}
+li{flex:1;display:flex;align-items:center;gap:38px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.022em;line-height:1.12;text-wrap:balance}
+li+li{border-top:3px solid #dccfa8}
+.puce{flex:none;width:76px;display:flex;justify-content:center;font-weight:800}
+.case{width:68px;height:68px;border:7px solid #0b2e54;border-radius:16px}
+.soleil{width:60px;height:30px;border-radius:60px 60px 0 0;background:#f0b41e}
+.num{font-size:1.5em;line-height:1;color:#e84b16}
+.pied{flex:none;height:172px;background:#0b2e54;color:#fefcf5;display:flex;align-items:center;justify-content:space-between;padding:0 72px}
+.pied svg{height:60px;width:auto;display:block}
+.pied p{font-weight:600;font-size:35px;line-height:1.38;text-align:right;white-space:nowrap}
+</style>
+<div class="post" id="post"></div>
+<!--__DATA__-->
+<script>
+(() => {
+  const d = window.__POST, el = document.getElementById('post');
+  const h = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const puce = i => ({ numeros: `<b class="num">${i + 1}</b>`, cases: '<i class="case"></i>', soleils: '<i class="soleil"></i>' })[d.puces];
+  el.style.setProperty('--aplat', d.aplat);
+  el.style.setProperty('--texte', d.texte);
+  el.innerHTML = `<div class="dessin">${d.dessin}</div>`
+    + `<div class="tete">${d.surtitre ? `<p class="sur">${h(d.surtitre)}</p>` : ''}<h1 class="titre">${d.titre.map(l => `<span>${h(l)}</span>`).join('')}</h1></div>`
+    + `<ol>${d.liste.map((l, i) => `<li><span class="puce">${puce(i)}</span><span>${h(l)}</span></li>`).join('')}</ol>`
+    + `<div class="pied">${d.logo}<p>${d.pied.map(h).join('<br>')}</p></div>`;
+
+  // Les mesures attendent les polices : une police de substitution n'a pas les mêmes largeurs.
+  const ajuste = () => {
+    const LARGEUR = 1056;
+    const sur = el.querySelector('.sur'), pied = el.querySelector('.pied p');
+    if (sur && sur.offsetWidth > LARGEUR) throw new Error('phrase du haut trop longue : la raccourcir');
+    if (pied.offsetWidth > 560) throw new Error('pied trop long : raccourcir la ligne la plus longue');
+    const titre = el.querySelector('.titre'), spans = [...titre.children];
+    for (let s = spans.length > 2 ? 104 : 144; ; s -= 2) {
+      if (s < 76) throw new Error('titre trop long : raccourcir la ligne la plus longue');
+      titre.style.fontSize = s + 'px';
+      if (spans.every(x => x.offsetWidth <= LARGEUR)) break;
+    }
+    // Une même taille pour toute la liste ; une ligne ne passe à deux qu'à partir de 52 px.
+    const ol = el.querySelector('ol'), lis = [...ol.children];
+    for (let s = 62; ; s--) {
+      if (s < 40) throw new Error('liste trop longue : raccourcir ou retirer une ligne');
+      ol.style.fontSize = s + 'px';
+      const textes = lis.map(li => li.lastChild);
+      const rangs = Math.max(...textes.map(t => Math.round(t.offsetHeight / (s * 1.12))));
+      const tient = ol.scrollHeight <= ol.clientHeight + 1
+        && lis.every((li, i) => Math.max(textes[i].offsetHeight, li.firstChild.offsetHeight) + 14 <= li.clientHeight
+          && textes[i].scrollWidth <= textes[i].clientWidth + 1);
+      if (tient && (rangs === 1 || (s <= 52 && rangs === 2))) break;
+    }
+  };
+  // Hors de la promesse : une exception y serait un rejet muet, et le rendu passerait pour réussi.
+  Promise.all([...document.fonts].map(f => f.load())).then(() => setTimeout(ajuste));
+})();
+</script>

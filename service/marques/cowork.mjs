@@ -125,7 +125,9 @@ function tons() {
 const LIEU = 'centre de Marseille · ouverture février 2027';
 const SITE = 'mata.work';
 const AFFICHE_KIT = { motif: 'marseille', ton: 'soleil', titre: 'Mata\nCowork',
-  kicker: 'coworking · formation\ncas du vendredi', pied: `${LIEU}\n${SITE}` };
+  kicker: 'coworking · formation',
+  // Le lieu et la date sur deux lignes : ensemble ils dépassent les 43 caractères du carré et du 4:5.
+  pied: `${LIEU.replace(' · ', '\n')} · ${SITE}` };
 const BANDEAU_KIT = { motif: 'soleil', ton: 'mer', titre: 'Mata Cowork' };
 const KIT = {
   post45: { ...AFFICHE_KIT },

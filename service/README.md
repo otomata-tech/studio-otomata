@@ -294,6 +294,11 @@ sans une ligne de front ni de documentation à écrire à côté.
 | `kit-identite` | 6 formats | la carte de visite de la marque : post 4:5, carré, aperçu de lien, couvertures de profil et de page, avatar |
 | `banniere` | 1584×396 | une couverture, ou l'une des cinq images du diaporama Premium : un mark, une phrase, une adresse |
 | `affiche-cowork` | 5 formats | **marque Cowork de l'IA** : l'affiche risographie (motif, ton, titre, kicker, pied), en carré, 4:5, aperçu de lien, couvertures de profil et de page |
+| `post-cowork` | 1200×1500 | **marque Mata Cowork** : un dessin d'affiche, un titre sur fond uni, une liste de 2 à 5 lignes, le logo en pied |
+
+**Le gabarit `post-cowork`** (02/01/2027) pose le dessin de l'affiche sans texte (format `bandeau` de
+`affiche.js`) au-dessus d'un titre sur aplat et d'une liste courte. La page ajuste la taille des textes et lève
+une erreur quand ils ne tiennent pas. Ses polices viennent de `brand/cowork/polices/`, pas du réseau.
 
 **Un gabarit peut porter plusieurs tailles.** `kit-identite` déclare `sizes` (valeur du
 champ → `{width, height, scale}`) et `size_field` (le champ enum qui choisit) ; le serveur rend

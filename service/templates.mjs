@@ -455,24 +455,23 @@ const afficheCowork = {
     { key: 'ton', label: 'Ton', type: 'enum', options: Object.keys(cowork.TONS), required: true,
       hint: 'soleil = fond saffran clair · terre = fond terra clair · mer = fond bleu mer, titre saffran (avec le motif soleil SEULEMENT) · olive = fond olive clair' },
     { key: 'titre', label: 'Titre', type: 'textarea', required: true,
-      hint: 'UNE LIGNE PAR LIGNE affichée : 1 à 3 lignes courtes et parlées (22 caractères au plus) — ex. « Le cas » / « du vendredi ». '
+      hint: 'UNE LIGNE PAR LIGNE affichée : 1 à 3 lignes courtes et parlées (22 caractères au plus) — ex. « Comment » / « nous rejoindre ». '
         + 'La taille suit la ligne la plus longue. Profil : 2 lignes au plus ; page : 1.' },
     { key: 'kicker', label: 'Kicker', type: 'textarea', required: false,
       hint: 'en minuscules, au-dessus du titre : 2 lignes au plus (36 caractères par ligne). Profil : 1 ligne ; page : aucun.' },
     { key: 'pied', label: 'Pied', type: 'textarea', required: false,
-      hint: 'lieu, date ou prix, mis en capitales mono — ex. « Vendredi · 12 h 30 – 17 h · gratuit ». '
+      hint: 'lieu, date ou prix, mis en capitales mono — ex. « Centre de Marseille · ouverture février 2027 ». '
         + 'Une ligne, deux au plus (la seconde pour l’adresse) ; page : une seule.' },
     { key: 'chiffre', label: 'Chiffre', type: 'text', required: false,
       hint: 'avec le motif « chiffre » seulement, et alors obligatoire : 3 caractères au plus, ex. « 10 ». Jamais un chiffre inventé.' },
   ],
-  // Le cas du vendredi : une offre réelle du lieu (grille du site cowork.otomata.tech).
   example: {
     format: 'carre',
-    motif: 'bol',
-    ton: 'terre',
-    titre: 'Le cas\ndu vendredi',
-    kicker: 'un problème réel au déjeuner,\nl’après-midi pour avancer',
-    pied: 'Vendredi · 12 h 30 – 17 h · gratuit',
+    motif: 'bulles',
+    ton: 'soleil',
+    titre: 'Comment\nnous rejoindre',
+    kicker: 'le coworking de celles et ceux\nqui font de l’IA',
+    pied: 'mata.work',
   },
   // Ce que les champs seuls ne disent pas : les plafonds dépendent du format choisi, et le chiffre
   // dépend du motif. Appelé par `validate`, avec les autres refus.
@@ -517,11 +516,84 @@ const afficheCowork = {
   }
 };
 
+/* ---------- post LinkedIn de Mata Cowork : un dessin, un titre, une liste courte ---------- */
+
+const POLICES = { 'Bricolage Grotesque': 'BricolageGrotesque', 'Hanken Grotesk': 'HankenGrotesk' };
+const policesCowork = () => Object.entries(POLICES).map(([famille, f]) =>
+  `@font-face{font-family:'${famille}';font-weight:200 900;src:url(data:font/woff2;base64,`
+  + `${readFileSync(join(ROOT, `brand/cowork/polices/${f}-variable.woff2`)).toString('base64')}) format('woff2')}`).join('\n');
+
+// La couleur du post règle deux choses : le ton du dessin, et l'aplat qui porte le titre (fond, texte).
+const COULEURS_POST = {
+  soleil: { aplat: '#f0b41e', texte: '#0b2e54' },
+  terre: { aplat: '#e84b16', texte: '#fefcf5' },
+  mer: { aplat: '#1f6dba', texte: '#fefcf5' },
+  olive: { aplat: '#a8c926', texte: '#0b2e54' },
+};
+
+const postCowork = {
+  id: 'post-cowork',
+  marque: 'cowork',
+  label: 'Post LinkedIn de Mata Cowork',
+  description: 'Format LinkedIn 4:5 : un dessin d’affiche, un grand titre sur fond uni, une liste courte, le logo en pied. '
+    + 'La taille des textes s’ajuste seule ; un texte trop long est refusé, jamais coupé. « Mata Cowork » toujours en deux '
+    + 'mots, aucun prix, l’ouverture au mois près (« février 2027 »), pas d’emoji, aucun chiffre inventé. Statique.',
+  size: { width: 1200, height: 1500, scale: 2 },
+  fps: 25,
+  formats: ['png'],
+  jpeg: 90,
+  fields: [
+    { key: 'titre', label: 'Titre', type: 'textarea', required: true,
+      hint: 'une ligne par ligne affichée : 1 à 3 lignes courtes — ex. « Comment » / « nous rejoindre »' },
+    { key: 'liste', label: 'Liste', type: 'textarea', required: true,
+      hint: 'une ligne par élément : 2 à 5. Avec un titre de deux lignes, rester à 4 au plus.' },
+    { key: 'puces', label: 'Puces', type: 'enum', options: ['numeros', 'cases', 'soleils'], required: true,
+      hint: 'numeros = des étapes, dans l’ordre · cases = des choses à faire · soleils = une simple liste' },
+    { key: 'dessin', label: 'Dessin', type: 'enum', options: cowork.MOTIFS.filter(m => m !== 'chiffre'), required: true,
+      hint: cowork.MOTIFS.filter(m => m !== 'chiffre').map(m => `${m} = ${MOTIFS_DITS[m]}`).join(' · ') },
+    { key: 'couleur', label: 'Couleur', type: 'enum', options: Object.keys(COULEURS_POST), required: true,
+      hint: 'soleil = jaune · terre = orange · mer = bleu (avec le dessin soleil SEULEMENT) · olive = vert' },
+    { key: 'surtitre', label: 'Phrase du haut', type: 'text', required: false, hint: 'une ligne, au-dessus du titre' },
+    { key: 'pied', label: 'Pied', type: 'textarea', required: true,
+      hint: 'à droite du logo, deux lignes au plus — ex. « Au centre de Marseille » / « Ouverture en février 2027 »' },
+  ],
+  example: {
+    titre: 'Comment\nnous rejoindre',
+    liste: 'Candidater sur mata.work\nSe rencontrer autour d’un café\nPasser une journée sur place',
+    puces: 'numeros', dessin: 'bulles', couleur: 'soleil',
+    surtitre: 'Mata Cowork, le coworking de celles et ceux qui font de l’IA',
+    pied: 'Au centre de Marseille\nOuverture en février 2027',
+  },
+  check(data) {
+    const refus = [];
+    const compte = (clef, min, max) => {
+      if (typeof data[clef] !== 'string' || data[clef] === '') return;   // absent ou mal typé : déjà refusé
+      const n = lignes(data[clef]).length;
+      if (n < min || n > max) refus.push(`${clef} : de ${min} à ${max} lignes (reçu ${n})`);
+    };
+    compte('titre', 1, 3); compte('liste', 2, 5); compte('pied', 1, 2);
+    if (data.couleur === 'mer' && data.dessin !== 'soleil' && cowork.MOTIFS.includes(data.dessin))
+      refus.push(`couleur « mer » : seulement avec le dessin « soleil » (reçu : ${data.dessin}), les autres y virent au vert`);
+    return refus;
+  },
+  build(data) {
+    const d = {
+      titre: lignes(data.titre), liste: lignes(data.liste), pied: lignes(data.pied),
+      surtitre: (data.surtitre || '').trim(), puces: data.puces, ...COULEURS_POST[data.couleur],
+      dessin: cowork.affiche({ format: 'bandeau', motif: data.dessin, ton: data.couleur }),
+      logo: read('brand/logos/cowork/mata-cowork-logo-sur-sombre.svg').replace(/<\?xml[^>]*\?>/, ''),
+    };
+    return page(`Mata Cowork — ${d.titre.join(' ')}`, read('posts/cowork/template-post.html')
+      .replace('/* __FONTS__ */', policesCowork)
+      .replace('<!--__DATA__-->', () => `<script>window.__POST=${inScript(d)};</script>`));
+  },
+};
+
 // Chaque gabarit dit sa marque : l'IHM ne montre que ceux de la marque choisie. Posée en place
 // (pas par copie) : `carte` lit son exemple par un accesseur, qu'une copie figerait au démarrage.
 for (const t of [carte, affiche, identite, banniere, output, annonce, photoCadre]) t.marque = 'otomata';
 
-const TEMPLATES = new Map([carte, affiche, identite, banniere, output, annonce, photoCadre, afficheCowork]
+const TEMPLATES = new Map([carte, affiche, identite, banniere, output, annonce, photoCadre, afficheCowork, postCowork]
   .map(t => [t.id, t]));
 
 // L'index reste léger : ni le constructeur ni l'exemple (le manifeste unitaire les porte).

@@ -2,20 +2,23 @@
 
 ### S'en servir depuis oto (agents)
 
-Le studio est un **connecteur `http`** de l'org Otomata, instance **`org:2:http:studio`**
-(`inst:169`, posée le 02/09/2026, visible de toute l'org). N'importe quel Claude branché sur
+Le studio est un **connecteur `api`** de l'org Otomata, instance **`org:2:api:studio`**
+(`inst:2614`, posée le 13/11/2026 ; avant : `org:2:http:studio`, visible de toute l'org). N'importe quel Claude branché sur
 oto peut donc produire un visuel — pas seulement le studio dans un navigateur.
 
 ```
-http_doc(_instance="org:2:http:studio")                    # le contrat : gabarits, champs,
+api_doc(_instance="org:2:api:studio")                    # le contrat : gabarits, champs,
                                                            # valeurs autorisées, marche à suivre
-http_get(path="/api/templates/carte-cas-usage", …)         # le manifeste + un exemple complet
-http_post(path="/api/renders", body={template, data, formats}, …)
-http_get(path="/api/renders/<id>", …)                      # jusqu'à status = fini
+api_get(path="/api/templates/carte-cas-usage", …)         # le manifeste + un exemple complet
+api_post(path="/api/renders", body={template, data, formats}, …)
+api_get(path="/api/renders/<id>", …)                      # jusqu'à status = fini
                                                            # puis /files/<id>/<nom>
 ```
 
-**Épingler l'instance à chaque appel** (`_instance=`) : le connecteur `http` est multi-compte
+**Le connecteur ne rend que du texte** : un agent lance le rendu et lit `files_url`, mais ne télécharge pas
+l'image par là. La personne ouvre le lien dans son navigateur, connectée à l'ERP (vérifié le 02/01/2027).
+
+**Épingler l'instance à chaque appel** (`_instance=`) : le connecteur `api` est multi-compte
 et la pose d'une clé d'org **exige** de nommer le compte (`409 account_required`). Un appel
 sans épinglage devient ambigu dès qu'un second pont existe. Dans un projet oto, le lien vers
 le connecteur porte l'`instance_ref` une fois pour toutes — comme le projet « Administration
@@ -63,7 +66,7 @@ en-tête (`X-Forwarded-For` se forge) :
 | tout pair | `/healthz` | libre (sonde de `update.sh`) |
 | loopback (= Caddy) | `/brand`, `/brand/*` | libre — la charte publique |
 | loopback | tout le reste (IHM, `/kit`, `/api/*`, `/r/*`, `/files/*`, `/openapi.json`…) | assertion de l'ERP valide exigée |
-| `172.16.16.5` (oto-platform, le backend d'oto) | tout | libre — les agents, connecteur `org:2:http:studio` |
+| `172.16.16.5` (oto-platform, le backend d'oto) | tout | libre — les agents, connecteur `org:2:api:studio` |
 | tout autre pair, **réseau privé compris** (Docker de la box, autres machines du PN) | tout | refus |
 
 L'adresse des agents est une constante de `acces.mjs` (`AGENTS`), relevée le 13/10/2026. Si le

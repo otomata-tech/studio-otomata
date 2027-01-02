@@ -109,7 +109,7 @@ anonyme pour « faire marcher » un chemin qui n'a pas lieu d'être.
 
 **Posé le 2026-09-02 sur otomata-0** : checkout `/opt/oto-studio`, unité active et activée
 au démarrage, port **8100** inscrit dans `/opt/ports.conf`, vhost `studio.oto.zone` fermé
-par Cloudflare Access, connecteur `http` d'org (`org:2:http:studio`) sur l'adresse privée.
+par Cloudflare Access, connecteur `api` d'org (`org:2:api:studio`) sur l'adresse privée.
 
 **Déplacé le 2026-10-13 sur `studio.otomata.tech`** (ex-studio.oto.zone, qui redirige en 301 à vie).
 L'ancien nom, son record DNS et ses deux apps Access restent en place : les signatures mail déjà

@@ -284,7 +284,7 @@ Corollaire pour qui s'en sert : **pas de texte dans la zone**.
 
 ### S'en servir depuis oto (agents)
 
-Le studio est un connecteur `http` de l'org Otomata (instance `org:2:http:studio`) : n'importe quel Claude branché sur oto peut produire un visuel, pas seulement le studio dans un navigateur. Appels, épinglage d'instance et raison du réseau privé : **[`service/README.md`](service/README.md)**.
+Le studio est un connecteur `api` de l'org Otomata (instance `org:2:api:studio`) : n'importe quel Claude branché sur oto peut produire un visuel, pas seulement le studio dans un navigateur. Appels, épinglage d'instance et raison du réseau privé : **[`service/README.md`](service/README.md)**.
 
 ## Pré-requis
 `google-chrome` + `ffmpeg` (déjà présents sur ce poste), et rien d'autre : **aucune
